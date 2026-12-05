@@ -1,6 +1,6 @@
 # Assets, geração e carregamento
 
-**Estado:** especificação para implementação; os pipelines e comandos aqui descritos são requisitos futuros.
+O Gol do pátio já possui fonte glTF editável e empacotamento em Python integrado ao build gráfico. As seções abaixo também descrevem requisitos para os recursos que virão nas próximas etapas. [Autoria do Gol](../../assets/gol/README.md)
 **Consulta das fontes:** 04/12/2026.
 
 O pipeline deve permitir que uma IA encontre a origem de um recurso, altere seus dados, reconstrua apenas o necessário e verifique o resultado. A integração visual segue [renderização](RENDERING.md); estruturas declarativas seguem [contratos de dados](../engineering/DATA_CONTRACTS.md). O inventário do projeto anterior está no [plano de migração](../planning/MIGRATION.md).

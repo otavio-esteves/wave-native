@@ -46,6 +46,8 @@ Uma afirmação como “mesma rua” precisa verificar o layout efetivo, não ap
 6. Recriar capturas de referência com o executável legado, quando disponível. Não confundir imagem de inspiração com screenshot de baseline.
 7. Remover passos transitórios apenas depois de provar que o conteúdo se regenera com ferramentas do novo projeto.
 
+A exportação transitória do Gol terminou. O checkout do Wave Native contém a cena de autoria glTF, as texturas e a geometria necessárias para gerar o carro. [Decisão e verificação](../adr/0008-gol-gltf-source.md)
+
 ## Comparação controlada
 
 Comparar builds Release, mesmo computador, driver, resolução, rota e câmera. Registrar diferenças nos modelos de iluminação, sombras, anti-aliasing, retrovisores e resolução interna. Uma comparação com efeitos diferentes é válida como comparação de configuração/experiência, não como prova isolada de overhead de engine.

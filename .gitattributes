@@ -9,9 +9,8 @@
 *.jpg binary
 *.glb binary
 *.hdr binary
-*.res binary
-*.gd text eol=lf
-*.tres text eol=lf
+*.bin binary
+*.gltf text eol=lf
 *.sha256 text eol=lf
 *.blend binary
 *.wav binary

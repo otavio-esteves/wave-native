@@ -19,7 +19,7 @@ Para regenerar `park_parking_indirect.hdr`, execute `python3 assets/yard/prepare
 O preparo offline usa o GLB completo para medir a fração de céu visível do asfalto e das faixas. Para regenerar a textura depois de editar a geometria, execute na raiz com NumPy, Pillow, trimesh 5.2.2 e embreex 4.4.0.post1 instalados no ambiente de autoria.
 
 ```sh
-python3 tools/assets/bake_ground_visibility.py assets/gol/gol.glb assets/yard/gol_ground_visibility.png
+python3 tools/assets/bake_ground_visibility.py build/linux-yard/assets/gol.glb assets/yard/gol_ground_visibility.png
 ```
 
 O pátio inclui o resultado no seu GLB. A projeção acompanha o Gol inclusive durante uma derrapagem. [Decisão de renderização](../../docs/adr/0007-ground-visibility.md)

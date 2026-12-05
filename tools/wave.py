@@ -39,7 +39,7 @@ def main():
         if command == "build":
             p.add_argument("--target")
         if command == "test":
-            p.add_argument("--suite", choices=("sim", "presentation"))
+            p.add_argument("--suite", choices=("sim", "presentation", "assets"))
         if command == "simulate":
             p.add_argument("--scenario", type=Path, default=DEFAULT_SCENARIO)
             p.add_argument("--ticks", type=int)
@@ -57,8 +57,8 @@ def main():
             path = shutil.which(name, path=env["PATH"])
             print(f"{name}: {path or 'ausente'}")
             success &= path is not None
-        car = ROOT / "assets/gol/gol.glb"
-        print(f"{car.name}: {'presente' if car.is_file() else 'ausente'}")
+        car = ROOT / "assets/gol/source/gol.gltf"
+        print(f"Fonte do Gol ({car.relative_to(ROOT)}): {'presente' if car.is_file() else 'ausente'}")
         return 0 if success and car.is_file() else 3
 
     target_dir = ROOT / "build" / args.preset

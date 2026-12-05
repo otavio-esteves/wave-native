@@ -166,16 +166,16 @@
     },
     {
       "id": "assets.gol.rebuild",
-      "command": "python3 tools/assets/rebuild_gol.py --legacy ../Wave --godot godot --output /tmp/gol.glb",
+      "command": "python3 tools/assets/rebuild_gol.py --output build/linux-yard/assets/gol.glb",
       "entrypoint": "tools/assets/rebuild_gol.py",
       "status": "verified",
       "milestone": "M2",
-      "effects": "exports_one_glb_from_pinned_and_local_sources",
+      "effects": "packs_editable_gltf_and_local_textures_into_one_glb",
       "evidence_report": "assets/gol/README.md",
       "verified_environment": {
         "os": "Debian 13.8 x86-64",
-        "godot": "4.7.2",
-        "scope": "offline_asset_conversion"
+        "python": "3.13.5",
+        "scope": "offline_asset_packing"
       }
     }
   ]

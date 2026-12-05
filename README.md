@@ -48,7 +48,7 @@ Para testar o cenário de aceleração e frenagem sem janela, execute:
 python3 tools/wave.py simulate --scenario data/scenarios/yard.json --ticks 720
 ```
 
-Em máquinas sem dependências gráficas, passe `--preset linux-headless` a configure, build, test e simulate. Os executáveis e os recursos preparados ficam em `build/<preset>/`. O build do jogo lê o [GLB do Gol](assets/gol/README.md) já convertido. Windows e Android são destinos futuros. O [estado do projeto](docs/planning/STATE.md) registra plataformas verificadas e limites da fatia.
+Em máquinas sem dependências gráficas, passe `--preset linux-headless` a configure, build, test e simulate. Os executáveis e os recursos preparados ficam em `build/<preset>/`. O build gráfico gera o GLB do Gol com Python a partir da cena glTF, da malha e das texturas versionadas. [Fonte e receita do carro](assets/gol/README.md) Windows e Android são destinos futuros. O [estado do projeto](docs/planning/STATE.md) registra plataformas verificadas e limites da fatia.
 
 ## Comece aqui
 
@@ -106,7 +106,7 @@ No Windows, use `python` e `.venv\Scripts\python.exe`. Esses dois comandos verif
 
 ## Relação com o Wave anterior
 
-A referência de migração é o [Wave em Godot](https://github.com/otavio-esteves/Wave/tree/d8374de68c2f42a1da254d03858b81a301c85aa9). O Gol do pátio combina os recursos desse commit com a revisão local da carroceria, rodas e cabine. As fontes da revisão acompanham este projeto. A conversão, os materiais e as condições de uso estão no [registro do modelo](assets/gol/README.md). A [matriz de migração](docs/planning/MIGRATION.md) descreve a relação com o jogo anterior.
+A referência de migração é o [Wave em Godot](https://github.com/otavio-esteves/Wave/tree/d8374de68c2f42a1da254d03858b81a301c85aa9). O Gol do pátio combina os recursos desse commit com a revisão local da carroceria, rodas e cabine. A fonte de autoria atual acompanha este projeto em glTF. A origem, os materiais e as condições de uso estão no [registro do modelo](assets/gol/README.md). A [matriz de migração](docs/planning/MIGRATION.md) descreve a relação com o jogo anterior.
 
 ## Licenciamento
 

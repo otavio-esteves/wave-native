@@ -2,7 +2,9 @@
 
 O Gol usa a carroceria, as quatro rodas e a cabine do Wave. A origem fica no chão, entre os eixos, com +Y para cima e −Z para frente. O modelo mede 3,891 m de comprimento, 1,879 m de largura com os retrovisores e 1,379 m de altura. Cada roda gira em torno do centro do pneu, a 0,284 m do piso em repouso.
 
-A base é o commit `d8374de68c2f42a1da254d03858b81a301c85aa9` do Wave. A revisão de arte local de 04/12/2026 forneceu a carroceria com teto abaulado e porta-luvas fechado, rodas, volante, atlas do console e tecido canelado. Os bytes dessas revisões acompanham este diretório para permitir a regeneração a partir de um checkout limpo do commit. Os demais materiais e texturas vêm do commit. A licença de distribuição da arte está pendente no projeto de origem. [Cena original](https://github.com/otavio-esteves/Wave/blob/d8374de68c2f42a1da254d03858b81a301c85aa9/scenes/cars/player_car.tscn) · [Proveniência do Wave](https://github.com/otavio-esteves/Wave/blob/d8374de68c2f42a1da254d03858b81a301c85aa9/docs/assets.md) · [Manifesto do GLB](manifest.json)
+A fonte de autoria é a [cena glTF](source/gol.gltf). Ela contém materiais, hierarquia e pontos de montagem. As referências da cena apontam para a [geometria](source/gol.bin) e as [texturas](source/textures/). É possível editar um material ou a posição do olho do motorista no JSON, substituir uma textura pelo nome ou abrir a cena em um modelador compatível com glTF para trabalhar na chapa.
+
+O Gol veio do Wave no commit `d8374de68c2f42a1da254d03858b81a301c85aa9`. A revisão de 04/12/2026 trouxe a nova traseira, a cabine e as lanternas. O registro da exportação original permanece no histórico. A licença de distribuição da arte continua pendente no projeto de origem. [Exportador histórico](https://github.com/otavio-esteves/wave-native/tree/04d5fda4c39ed239e4f6985bae3ce7d317a15d7d/tools/assets) · [Proveniência do Wave](https://github.com/otavio-esteves/Wave/blob/d8374de68c2f42a1da254d03858b81a301c85aa9/docs/assets.md) · [Manifesto do Gol](manifest.json)
 
 ## Aparência e pontos de montagem
 
@@ -14,14 +16,16 @@ A base é o commit `d8374de68c2f42a1da254d03858b81a301c85aa9` do Wave. A revisã
 
 ## Regeneração
 
-O jogo lê o GLB pronto. Para reproduzir a conversão, execute na raiz do Wave Native com Python 3.12+, Git e o editor Godot 4.7.2. O comando usa um projeto temporário e extrai os dados fixados do repositório legado.
+O build gráfico executa o [empacotador Python](../../tools/assets/rebuild_gol.py) e grava o GLB autocontido em `build/linux-yard/assets/gol.glb`. O Ninja acompanha as dependências que a cena referencia, inclusive quando a URI de uma textura muda. Para gerar o carro isoladamente em qualquer diretório, use Python 3.12 ou superior a partir da raiz do checkout.
 
 ```sh
-sha256sum -c assets/gol/inputs.sha256
-python3 tools/assets/rebuild_gol.py --legacy ../Wave --godot godot --output /tmp/gol.glb
-sha256sum /tmp/gol.glb assets/gol/gol.glb
+python3 tools/assets/rebuild_gol.py --output build/linux-yard/assets/gol.glb
 ```
 
-O campo `recipe_sha256` do manifesto identifica os bytes de [inputs.sha256](inputs.sha256), que lista as fontes locais e os scripts de preparo. A regeneração das estampas, opcional para quem edita o desenho, usa Pillow e a família DejaVu instalada. A licença da fonte acompanha a distribuição DejaVu. [Licença DejaVu](https://dejavu-fonts.github.io/License.html)
+O preparo usa a biblioteca padrão de Python. O jogo lê o resultado pelo Filament. A opção `--source` permite empacotar outra cópia da cena enquanto se trabalha nela. A suíte `python3 tools/wave.py test --suite assets` altera, em uma cópia temporária, a tinta, a posição do motorista e os pixels de uma textura e confere o arquivo que o jogo receberá.
 
-O glTF Validator do Khronos 2.0.0-dev.3.10 verificou o GLB no Linux com zero erros e zero avisos. As mensagens informativas tratam de tangentes fornecidas sem mapa normal, UVs sem textura, imagens de proporções livres e pontos de montagem sem geometria. A condução e a câmera dependem do runtime.
+A geometria da carroceria, das rodas e da cabine está materializada em malhas glTF. Para redesenhar as estampas do painel e as inscrições da tampa, execute `python3 tools/assets/print_gol_cluster.py` com Pillow e as fontes DejaVu instaladas. Os PNGs escritos em `source/textures/` entram no próximo build. Use `--output-dir` para comparar uma regeneração em separado. [Licença das fontes DejaVu](https://dejavu-fonts.github.io/License.html)
+
+As superfícies ópticas das quatro lanternas traseiras também têm uma [receita Python](../../tools/assets/print_gol_lamps.py). Execute `python3 tools/assets/print_gol_lamps.py` com NumPy e Pillow para redesenhar cor, relevo e emissão. Freio e pisca compartilham um mesmo mapa de relevo. O teste de migração reproduziu os pixels dos nove PNGs distintos e das três estampas do painel e da tampa.
+
+O [inventário das entradas](inputs.sha256) registra os hashes das fontes, do empacotador e das duas receitas de desenho. O campo `recipe_sha256` do [manifesto](manifest.json) identifica esse inventário. `cooked_path` é relativo à pasta de assets do executável. No Linux, `sha256sum -c assets/gol/inputs.sha256` permite conferir a revisão publicada. [Comparação com a exportação anterior](../../docs/adr/0008-gol-gltf-source.md)

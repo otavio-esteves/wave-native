@@ -1,9 +1,10 @@
-"""Draw the instrument silk screen at its physical aspect ratio for GLB export."""
+"""Draw the instrument face and tailgate lettering used by the Gol's glTF."""
+import argparse
 from math import cos, radians, sin
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-DEST = Path(__file__).resolve().parents[2] / "assets/gol/art"
+TEXTURES = Path(__file__).resolve().parents[2] / "assets/gol/source/textures"
 INK = (244, 236, 212)
 GRAPHITE = (29, 30, 28)
 DARK = (18, 19, 18)
@@ -57,7 +58,7 @@ def auxiliary(g, x, y, mode):
             g.line([(x-15+i*5,y+28+j*5+(i%2)*2) for i in range(7)], fill=INK,width=2)
 
 
-def draw_cluster():
+def draw_cluster(destination):
     face = Image.new("RGB", (1200, 468), (20, 21, 20))
     g = ImageDraw.Draw(face)
     c = (600, 240)
@@ -80,20 +81,33 @@ def draw_cluster():
     for k in range(6):
         x=473+k*48
         g.rounded_rectangle((x,413,x+39,433),radius=3,fill=(44,35,32) if k in (1,2) else (31,39,33))
-    face.save(DEST/"cluster.png",optimize=True)
+    face.save(destination/"cluster.png",optimize=True)
     # Raised silver type over a black carrier on the left of the tailgate.
     word=Image.new("RGBA",(600,76),(0,0,0,0))
     g=ImageDraw.Draw(word)
     g.rounded_rectangle((2,3,597,72),radius=10,fill=(28,26,25,255))
     centered(g,(300,41),"VOLKSWAGEN",65,(207,205,197,255),True)
-    word.save(DEST/"hatch_script.png",optimize=True)
+    # The carrier behind the raised metal lettering is transparent on the car.
+    opacity = []
+    for red in range(256):
+        t = min(1.0, max(0.0, (red / 255 - 0.14) / 0.20))
+        opacity.append(t * t * (3 - 2 * t))
+    red = word.getchannel("R").tobytes()
+    alpha = word.getchannel("A").tobytes()
+    mask = bytes(int(a * opacity[r]) for a, r in zip(alpha, red))
+    word.putalpha(Image.frombytes("L", word.size, mask))
+    word.save(destination/"hatch_script.png",optimize=True)
     badge=Image.new("RGBA",(310,120),(0,0,0,0))
     g=ImageDraw.Draw(badge)
     for text, xy, size in [("GOL",(140,44),90), ("1000",(206,94),38)]:
         g.text(xy,text,font=ImageFont.truetype("DejaVuSansCondensed-BoldOblique.ttf",size),
                anchor="mm",fill=(215,209,195,255),stroke_width=4,stroke_fill=(34,32,31,255))
-    badge.save(DEST/"model_1000.png",optimize=True)
+    badge.save(destination/"model_1000.png",optimize=True)
 
 
 if __name__ == "__main__":
-    draw_cluster()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=TEXTURES)
+    destination = parser.parse_args().output_dir
+    destination.mkdir(parents=True, exist_ok=True)
+    draw_cluster(destination)

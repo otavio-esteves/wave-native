@@ -120,6 +120,8 @@ Compilação gráfica em runner sem GPU não prova funcionamento gráfico. Drive
 
 ## 8. Conteúdo, capturas e distribuição
 
+No preset gráfico, o target `wave_gol` empacota a cena glTF de autoria do Gol e suas dependências em `build/<preset>/assets/gol.glb`. O Ninja acompanha o buffer de geometria e as imagens referenciadas pela cena. O preset headless pode compilar a simulação sem esses arquivos. [Receita do Gol](../../assets/gol/README.md)
+
 Assets são preparados antes de executar o produto. `matc`/`cmgen` vêm do SDK fixado, e o hash de suas entradas/opções entra no manifesto. Captura de desenvolvimento grava RGBA bruto com metadados; Python/Pillow converte para PNG e verifica dimensões/orientação. A biblioteca `imageio` do SDK só entra nos targets que a utilizem.
 
 O pacote M4 contém executável, assets processados, bibliotecas dinâmicas realmente necessárias e notices. Escolher layout e formato de distribuição depois de testar o alvo; CPack está disponível como ferramenta, sem exigir um instalador complexo na fundação.

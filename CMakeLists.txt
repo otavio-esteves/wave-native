@@ -20,19 +20,29 @@ target_link_libraries(wave_data PUBLIC wave_core PRIVATE nlohmann_json::nlohmann
 add_executable(wave_cli apps/simulate.cpp)
 target_link_libraries(wave_cli PRIVATE wave_sim wave_data nlohmann_json::nlohmann_json)
 if(WAVE_GRAPHICS)
+    find_package(Python3 3.12 REQUIRED COMPONENTS Interpreter)
     find_package(SDL3 3.2 CONFIG REQUIRED COMPONENTS SDL3-shared)
     add_subdirectory(src/render)
     add_executable(wave_app apps/play.cpp)
     target_link_libraries(wave_app PRIVATE wave_sim wave_render SDL3::SDL3-shared)
-    set(gol_source "${PROJECT_SOURCE_DIR}/assets/gol/gol.glb")
-    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/assets/gol.glb"
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/assets"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${gol_source}" "${CMAKE_BINARY_DIR}/assets/gol.glb"
-        DEPENDS "${gol_source}" VERBATIM)
-    add_custom_target(wave_gol DEPENDS "${CMAKE_BINARY_DIR}/assets/gol.glb")
+    set(gol_source "${PROJECT_SOURCE_DIR}/assets/gol/source/gol.gltf")
+    set(gol_packer "${PROJECT_SOURCE_DIR}/tools/assets/rebuild_gol.py")
+    set(gol_output "${CMAKE_BINARY_DIR}/assets/gol.glb")
+    add_custom_command(OUTPUT "${gol_output}"
+        COMMAND "${Python3_EXECUTABLE}" "${gol_packer}" --source "${gol_source}"
+                --output "${gol_output}" --depfile "${gol_output}.d"
+        DEPENDS "${gol_source}" "${gol_packer}"
+        DEPFILE "${gol_output}.d"
+        VERBATIM)
+    add_custom_target(wave_gol DEPENDS "${gol_output}")
     add_dependencies(wave_app wave_gol)
 endif()
 if(BUILD_TESTING)
+    if(WAVE_GRAPHICS)
+        add_test(NAME gol_asset_packing
+            COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/tools/test_rebuild_gol.py")
+        set_tests_properties(gol_asset_packing PROPERTIES LABELS assets)
+    endif()
     add_subdirectory(tests/data)
     add_executable(wave_camera_tests tests/game/chase_camera_test.cpp)
     target_link_libraries(wave_camera_tests PRIVATE wave_core)

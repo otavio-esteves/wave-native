@@ -8,6 +8,7 @@
 - A sessão começa com a câmera centralizada atrás do Gol. Ela acompanha o rumo da carroceria em curva e em ré. Arrastar com o botão esquerdo permite inspecionar o carro e soltar traz a visão de volta à pista. C leva ao banco do motorista, com volante, velocímetro e retrovisor central funcionais. [Execução e controles](../../README.md)
 - W/S ou ↑/↓ freiam antes de trocar de sentido. A/D ou ←/→ esterçam. Espaço aciona o freio de mão nas rodas traseiras. O jogo e o cenário headless usam a mesma física Jolt. A janela opera com simulação a 120 Hz. O cenário pode selecionar de 30 a 480 Hz.
 - A janela SDL3 e o renderer Filament Vulkan usam céu e luz capturados, sol com sombras e materiais de asfalto e concreto. [Fontes do pátio](../../assets/yard/README.md)
+- A autoria do Gol usa glTF com geometria, materiais, pontos de montagem e texturas editáveis. O build gráfico prepara o GLB com Python a partir deste checkout. [Decisão e verificação da migração](../adr/0008-gol-gltf-source.md)
 - Presets CMake Linux, wrapper Python e cenários JSON de entrada por tick. [Registro de comandos](../commands.json)
 
 ## Verificação e limites

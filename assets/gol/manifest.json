@@ -4,21 +4,21 @@
   "example_only": false,
   "id": "assets.gol",
   "generator": {
-    "name": "Wave · Godot GLTFDocument",
-    "version": "4.7.2.stable.official.ed1daf0bf",
-    "recipe_sha256": "fc6c747401c39111ddcce4bb10cf5893ee8b06cff6632772e350885d01cd91a5"
+    "name": "Wave Native glTF packer",
+    "version": "1.0",
+    "recipe_sha256": "eeebce42c4300b4e1e22441f7dfcee1ed22925c22e034c986db66b2a1acf025a"
   },
   "assets": [
     {
       "id": "vehicle.gol.mesh",
       "kind": "model",
-      "source_uri": "https://github.com/otavio-esteves/Wave/tree/d8374de68c2f42a1da254d03858b81a301c85aa9/assets/models/hatch_1000",
+      "source_uri": "source/gol.gltf",
       "cooked_path": "gol.glb",
-      "sha256": "e55994fcf3108934c24bbb8dba62159b92e9de5cd7670bac2da0b79652e4550f",
-      "size_bytes": 26706376,
+      "sha256": "05230de8de26bf30c9e50fa2a1ed0fbaeef5abac5a743c808ab23cecf5e62c27",
+      "size_bytes": 26706408,
       "dependency_ids": [],
       "license_expression": "NOASSERTION",
-      "provenance_note": "Arte do Gol 1000 no commit de origem, com malhas, atlas e tecido da revisão local de 04/12/2026 arquivados aqui. Impressos e conversão PBR do Wave Native. Inventário em inputs.sha256, receita e licença de distribuição pendente em README.md."
+      "provenance_note": "Fonte de autoria glTF do Wave Native. Deriva do Gol 1000 de otavio-esteves/Wave no commit d8374de68c2f42a1da254d03858b81a301c85aa9 e da revisão de arte publicada em 04d5fda. Arquivos, receitas e licença de distribuição pendente em README.md."
     }
   ]
 }
