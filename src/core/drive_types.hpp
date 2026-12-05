@@ -24,6 +24,8 @@ struct Pose {
     float qx{}, qy{}, qz{}, qw{1};    // Local to world. Local forward is -Z.
     float speed{};                    // Signed forward speed in m/s.
     std::array<WheelPose, 4> wheels{};  // Front left, front right, rear left, rear right.
+    bool brakeLights{};                // Service brake switch on this tick.
+    bool reverseLights{};              // Reverse selected, including while stationary.
 };
 
 }  // namespace wave

@@ -113,6 +113,8 @@ struct Drive::World {
     JPH::PhysicsSystem physics;  // Owns all bodies and outlives the constraint.
     JPH::Ref<JPH::VehicleConstraint> vehicle;
     float steering{};
+    bool brake_lights{};
+    bool reverse_lights{};
 
     World() {
         using namespace JPH;
@@ -191,6 +193,8 @@ void Drive::step(Input input) {
     auto error = world.physics.Update(timestep_, 1, &world.scratch, &world.jobs);
     if (error != EPhysicsUpdateError::None)
         throw std::runtime_error("Jolt exceeded collision capacity");
+    world.brake_lights = input.brake > 0.f;
+    world.reverse_lights = input.reverse;
 }
 
 Pose Drive::pose() const {
@@ -201,6 +205,8 @@ Pose Drive::pose() const {
     float speed = body->GetLinearVelocity().Dot(rotation * -Vec3::sAxisZ());
     Pose pose{origin.GetX(), origin.GetY(), origin.GetZ(), rotation.GetX(), rotation.GetY(),
             rotation.GetZ(), rotation.GetW(), speed};
+    pose.brakeLights = world_->brake_lights;
+    pose.reverseLights = world_->reverse_lights;
     for (unsigned i = 0; i < pose.wheels.size(); ++i) {
         const auto* wheel = world_->vehicle->GetWheels()[i];
         pose.wheels[i] = {body_origin_height - wheel->GetSuspensionLength(),

@@ -12,6 +12,8 @@ inline Pose interpolate(const Pose& a, const Pose& b, float t) {
     p.y = std::lerp(a.y, b.y, t);
     p.z = std::lerp(a.z, b.z, t);
     p.speed = std::lerp(a.speed, b.speed, t);
+    p.brakeLights = b.brakeLights;
+    p.reverseLights = b.reverseLights;
     const float sign = a.qx*b.qx + a.qy*b.qy + a.qz*b.qz + a.qw*b.qw < 0 ? -1.f : 1.f;
     p.qx = std::lerp(a.qx, sign*b.qx, t);
     p.qy = std::lerp(a.qy, sign*b.qy, t);

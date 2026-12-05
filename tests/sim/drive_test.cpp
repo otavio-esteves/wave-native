@@ -1,4 +1,5 @@
 #include "game/controls.hpp"
+#include "game/presentation.hpp"
 #include "sim/drive.hpp"
 
 #include <cmath>
@@ -79,14 +80,26 @@ void keyboard_direction_change() {
     check(car.pose().speed > 3, "W did not accelerate");
     auto braking = hold({.backward = true}, 1);
     check(braking.brake == 1 && braking.throttle == 0 && !reverse, "S reversed at speed");
+    auto stopping = car.pose();
+    check(stopping.brakeLights && !stopping.reverseLights, "service brake switch failed");
     hold({.backward = true}, 480);
     check(reverse && car.pose().speed < -2, "holding S did not reverse");
+    auto backing = car.pose();
+    check(!backing.brakeLights && backing.reverseLights, "reverse and brake circuits crossed");
+    auto frame = wave::interpolate(stopping, backing, 0.25f);
+    check(frame.reverseLights && !frame.brakeLights, "presentation delayed a lamp switch");
     braking = hold({.forward = true}, 1);
     check(braking.brake == 1 && braking.throttle == 0 && reverse, "W skipped braking in reverse");
+    check(car.pose().brakeLights && car.pose().reverseLights, "braking in reverse lost a lamp circuit");
     hold({.forward = true}, 480);
     check(!reverse && car.pose().speed > 2, "holding W did not drive forward");
     auto parked = hold({.handbrake = true}, 1);
     check(parked.handbrake == 1 && parked.brake == 0, "space shares the service brake");
+    check(!car.pose().brakeLights && !car.pose().reverseLights, "handbrake lit road lamps");
+    car.step({.reverse = true});
+    check(car.pose().reverseLights, "selected reverse requires throttle to illuminate");
+    car.step({.reset = true});
+    check(!car.pose().brakeLights && !car.pose().reverseLights, "reset retained a lamp circuit");
 }
 
 void corner_with_handbrake() {
