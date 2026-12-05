@@ -1,0 +1,3 @@
+# Dependency of the documentation/schema validator only.
+# This is not a complete runtime/toolchain lockfile.
+jsonschema==4.26.0

@@ -1,0 +1,77 @@
+{
+  "$schema": "../schemas/map.schema.json",
+  "schema_version": 1,
+  "example_only": true,
+  "id": "map.fixture",
+  "display_name": "Pista plana sintética",
+  "gravity_mps2": [
+    0,
+    -9.81,
+    0
+  ],
+  "surfaces": [
+    {
+      "id": "surface.asphalt.fixture",
+      "friction": 1,
+      "restitution": 0
+    }
+  ],
+  "static_colliders": [
+    {
+      "id": "world.ground",
+      "shape": {
+        "kind": "box",
+        "half_extents_m": [
+          10,
+          0.5,
+          100
+        ]
+      },
+      "pose": {
+        "position_m": [
+          0,
+          -0.5,
+          -90
+        ],
+        "orientation_xyzw": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "surface_id": "surface.asphalt.fixture"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "spawn.start",
+      "pose": {
+        "position_m": [
+          0,
+          0.8,
+          0
+        ],
+        "orientation_xyzw": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "render_asset_ids": [],
+  "route_points_m": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      -150
+    ]
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "../schemas/vehicle.schema.json",
+  "schema_version": 1,
+  "example_only": true,
+  "id": "vehicle.fixture",
+  "display_name": "Hatch sintético — valores não representam um veículo real",
+  "parameter_origin": {
+    "kind": "fixture",
+    "notes": "Somente exemplo estrutural. Não usar como especificação do Gol ou baseline física.",
+    "sources": []
+  },
+  "visual_asset_id": "vehicle.fixture.mesh",
+  "body": {
+    "mass_kg": 900,
+    "collision": {
+      "kind": "box",
+      "half_extents_m": [
+        0.75,
+        0.35,
+        1.65
+      ]
+    },
+    "center_of_mass_offset_m": [
+      0,
+      -0.15,
+      0
+    ]
+  },
+  "engine": {
+    "idle_rpm": 900,
+    "max_rpm": 6000,
+    "torque_curve": [
+      {
+        "rpm": 900,
+        "torque_nm": 45
+      },
+      {
+        "rpm": 3000,
+        "torque_nm": 80
+      },
+      {
+        "rpm": 6000,
+        "torque_nm": 50
+      }
+    ]
+  },
+  "transmission": {
+    "mode": "automatic",
+    "forward_ratios": [
+      3.5,
+      2.1,
+      1.4,
+      1,
+      0.8
+    ],
+    "reverse_ratio": -3.2,
+    "final_drive_ratio": 4.1,
+    "shift_time_s": 0.2
+  },
+  "drivetrain": {
+    "kind": "fwd",
+    "left_wheel_id": "wheel.front_left",
+    "right_wheel_id": "wheel.front_right"
+  },
+  "wheels": [
+    {
+      "id": "wheel.front_left",
+      "role": "front_left",
+      "mount_position_m": [
+        -0.72,
+        -0.15,
+        -1.1
+      ],
+      "radius_m": 0.29,
+      "width_m": 0.16,
+      "suspension_min_length_m": 0.15,
+      "suspension_max_length_m": 0.35,
+      "spring_frequency_hz": 1.7,
+      "damping_ratio": 0.7,
+      "max_steer_rad": 0.5,
+      "max_brake_torque_nm": 1000,
+      "max_handbrake_torque_nm": 0
+    },
+    {
+      "id": "wheel.front_right",
+      "role": "front_right",
+      "mount_position_m": [
+        0.72,
+        -0.15,
+        -1.1
+      ],
+      "radius_m": 0.29,
+      "width_m": 0.16,
+      "suspension_min_length_m": 0.15,
+      "suspension_max_length_m": 0.35,
+      "spring_frequency_hz": 1.7,
+      "damping_ratio": 0.7,
+      "max_steer_rad": 0.5,
+      "max_brake_torque_nm": 1000,
+      "max_handbrake_torque_nm": 0
+    },
+    {
+      "id": "wheel.rear_left",
+      "role": "rear_left",
+      "mount_position_m": [
+        -0.72,
+        -0.15,
+        1.1
+      ],
+      "radius_m": 0.29,
+      "width_m": 0.16,
+      "suspension_min_length_m": 0.15,
+      "suspension_max_length_m": 0.35,
+      "spring_frequency_hz": 1.7,
+      "damping_ratio": 0.7,
+      "max_steer_rad": 0,
+      "max_brake_torque_nm": 600,
+      "max_handbrake_torque_nm": 800
+    },
+    {
+      "id": "wheel.rear_right",
+      "role": "rear_right",
+      "mount_position_m": [
+        0.72,
+        -0.15,
+        1.1
+      ],
+      "radius_m": 0.29,
+      "width_m": 0.16,
+      "suspension_min_length_m": 0.15,
+      "suspension_max_length_m": 0.35,
+      "spring_frequency_hz": 1.7,
+      "damping_ratio": 0.7,
+      "max_steer_rad": 0,
+      "max_brake_torque_nm": 600,
+      "max_handbrake_torque_nm": 800
+    }
+  ],
+  "tires": {
+    "longitudinal_friction_curve": [
+      {
+        "slip_ratio": 0,
+        "coefficient": 0
+      },
+      {
+        "slip_ratio": 0.12,
+        "coefficient": 1
+      },
+      {
+        "slip_ratio": 1,
+        "coefficient": 0.75
+      }
+    ],
+    "lateral_friction_curve": [
+      {
+        "slip_angle_rad": 0,
+        "coefficient": 0
+      },
+      {
+        "slip_angle_rad": 0.15,
+        "coefficient": 1
+      },
+      {
+        "slip_angle_rad": 1.57,
+        "coefficient": 0.75
+      }
+    ]
+  }
+}

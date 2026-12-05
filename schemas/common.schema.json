@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wave.invalid/schemas/v1/common.schema.json",
+  "title": "Wave common v1",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "positive_vec3": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "quaternion": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -1,
+        "maximum": 1
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "pose": {
+      "type": "object",
+      "properties": {
+        "position_m": {
+          "$ref": "common.schema.json#/$defs/vec3"
+        },
+        "orientation_xyzw": {
+          "$ref": "common.schema.json#/$defs/quaternion"
+        }
+      },
+      "required": [
+        "position_m",
+        "orientation_xyzw"
+      ],
+      "additionalProperties": false
+    },
+    "actions": {
+      "type": "object",
+      "properties": {
+        "throttle": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "brake": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "steering": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "handbrake": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "gear_request": {
+          "enum": [
+            "hold",
+            "drive",
+            "reverse",
+            "neutral"
+          ]
+        },
+        "reset_vehicle": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "throttle",
+        "brake",
+        "steering",
+        "handbrake",
+        "gear_request",
+        "reset_vehicle"
+      ],
+      "additionalProperties": false
+    },
+    "build_identity": {
+      "type": "object",
+      "properties": {
+        "source_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dirty": {
+          "type": "boolean"
+        },
+        "diff_sha256": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "toolchain_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "enum": [
+            "linux-x86_64",
+            "windows-x86_64"
+          ]
+        },
+        "simulation_build_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jolt_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "simulation_config_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "asset_manifest_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "physics_build_flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "source_commit",
+        "dirty",
+        "diff_sha256",
+        "toolchain_id",
+        "platform",
+        "simulation_build_id",
+        "jolt_version",
+        "simulation_config_sha256",
+        "asset_manifest_sha256",
+        "physics_build_flags"
+      ],
+      "additionalProperties": false
+    },
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))(?![A-Za-z]:).+$"
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wave.invalid/schemas/v1/telemetry.schema.json",
+  "title": "Wave telemetry v1",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "example_only": {
+      "type": "boolean"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "state_tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "simulation_time_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "vehicle_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "pose": {
+      "$ref": "common.schema.json#/$defs/pose"
+    },
+    "linear_velocity_mps": {
+      "$ref": "common.schema.json#/$defs/vec3"
+    },
+    "angular_velocity_radps": {
+      "$ref": "common.schema.json#/$defs/vec3"
+    },
+    "rpm": {
+      "type": "number",
+      "minimum": 0
+    },
+    "gear": {
+      "type": "integer",
+      "minimum": -1,
+      "maximum": 8
+    },
+    "wheel_states": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "wheel_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "has_contact": {
+            "type": "boolean"
+          },
+          "suspension_length_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "slip_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "wheel_id",
+          "has_contact",
+          "suspension_length_m",
+          "slip_ratio"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "last_input_tick": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "actions_applied": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/actions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "example_only",
+    "session_id",
+    "state_tick",
+    "simulation_time_s",
+    "vehicle_id",
+    "pose",
+    "linear_velocity_mps",
+    "angular_velocity_radps",
+    "rpm",
+    "gear",
+    "wheel_states",
+    "last_input_tick",
+    "actions_applied"
+  ],
+  "additionalProperties": false
+}

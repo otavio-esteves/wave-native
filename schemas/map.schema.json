@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wave.invalid/schemas/v1/map.schema.json",
+  "title": "Wave map v1",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "example_only": {
+      "type": "boolean"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gravity_mps2": {
+      "$ref": "common.schema.json#/$defs/vec3"
+    },
+    "surfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "friction": {
+            "type": "number",
+            "minimum": 0
+          },
+          "restitution": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "id",
+          "friction",
+          "restitution"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "static_colliders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "shape": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "box"
+              },
+              "half_extents_m": {
+                "$ref": "common.schema.json#/$defs/positive_vec3"
+              }
+            },
+            "required": [
+              "kind",
+              "half_extents_m"
+            ],
+            "additionalProperties": false
+          },
+          "pose": {
+            "$ref": "common.schema.json#/$defs/pose"
+          },
+          "surface_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "required": [
+          "id",
+          "shape",
+          "pose",
+          "surface_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "spawns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "pose": {
+            "$ref": "common.schema.json#/$defs/pose"
+          }
+        },
+        "required": [
+          "id",
+          "pose"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "render_asset_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "minItems": 0
+    },
+    "route_points_m": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/vec3"
+      },
+      "minItems": 2
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "example_only",
+    "id",
+    "display_name",
+    "gravity_mps2",
+    "surfaces",
+    "static_colliders",
+    "spawns",
+    "render_asset_ids",
+    "route_points_m"
+  ],
+  "additionalProperties": false
+}

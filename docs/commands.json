@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "notes": "Estado por capacidade. A verificação da primeira fatia do runtime foi executada em Linux x86-64.",
+  "commands": [
+    {
+      "id": "docs.validate",
+      "command": "python3 tools/docs/validate_docs.py",
+      "entrypoint": "tools/docs/validate_docs.py",
+      "status": "verified",
+      "milestone": "documentation",
+      "effects": "read_only_validation",
+      "evidence_report": "docs/VALIDATION_REPORT.md",
+      "verified_environment": {
+        "os": "Linux",
+        "python": "3.12.16",
+        "jsonschema": "4.26.0",
+        "scope": "documentation_only"
+      }
+    },
+    {
+      "id": "docs.validate_schemas",
+      "command": "python3 tools/docs/validate_docs.py --schemas",
+      "entrypoint": "tools/docs/validate_docs.py",
+      "status": "verified",
+      "milestone": "documentation",
+      "effects": "read_only_validation",
+      "evidence_report": "docs/VALIDATION_REPORT.md",
+      "verified_environment": {
+        "os": "Linux",
+        "python": "3.12.16",
+        "jsonschema": "4.26.0",
+        "scope": "documentation_only"
+      }
+    },
+    {
+      "id": "wave.doctor",
+      "command": "python3 tools/wave.py doctor",
+      "entrypoint": "tools/wave.py",
+      "status": "verified",
+      "milestone": "M0",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": "docs/planning/YARD_TEST.md",
+      "verified_environment": {
+        "os": "Debian 13.8 x86-64",
+        "scope": "linux_test_yard"
+      }
+    },
+    {
+      "id": "wave.configure",
+      "command": "python3 tools/wave.py configure",
+      "entrypoint": "tools/wave.py",
+      "status": "verified",
+      "milestone": "M0",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": "docs/planning/YARD_TEST.md",
+      "verified_environment": {
+        "os": "Debian 13.8 x86-64",
+        "scope": "linux_test_yard"
+      }
+    },
+    {
+      "id": "wave.build",
+      "command": "python3 tools/wave.py build",
+      "entrypoint": "tools/wave.py",
+      "status": "verified",
+      "milestone": "M0",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": "docs/planning/GOL_TEST.md",
+      "verified_environment": {
+        "os": "Debian 13.8 x86-64",
+        "scope": "linux_test_yard"
+      }
+    },
+    {
+      "id": "wave.test",
+      "command": "python3 tools/wave.py test",
+      "entrypoint": "tools/wave.py",
+      "status": "verified",
+      "milestone": "M0",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": "docs/planning/GOL_TEST.md",
+      "verified_environment": {
+        "os": "Debian 13.8 x86-64",
+        "scope": "linux_test_yard"
+      }
+    },
+    {
+      "id": "wave.play",
+      "command": "python3 tools/wave.py play",
+      "entrypoint": "tools/wave.py",
+      "status": "verified",
+      "milestone": "M0",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": "docs/planning/GOL_TEST.md",
+      "verified_environment": {
+        "os": "Debian 13.8 x86-64",
+        "scope": "linux_test_yard"
+      }
+    },
+    {
+      "id": "wave.simulate",
+      "command": "python3 tools/wave.py simulate",
+      "entrypoint": "tools/wave.py",
+      "status": "verified",
+      "milestone": "M0",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": "docs/planning/YARD_TEST.md",
+      "verified_environment": {
+        "os": "Debian 13.8 x86-64",
+        "scope": "linux_test_yard"
+      }
+    },
+    {
+      "id": "wave.replay",
+      "command": "python3 tools/wave.py replay",
+      "entrypoint": "tools/wave.py",
+      "status": "planned",
+      "milestone": "M1",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": null
+    },
+    {
+      "id": "wave.inspect",
+      "command": "python3 tools/wave.py inspect",
+      "entrypoint": "tools/wave.py",
+      "status": "planned",
+      "milestone": "M1",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": null
+    },
+    {
+      "id": "wave.capture",
+      "command": "python3 tools/wave.py capture",
+      "entrypoint": "tools/wave.py",
+      "status": "planned",
+      "milestone": "M2",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": null
+    },
+    {
+      "id": "wave.cook",
+      "command": "python3 tools/wave.py cook",
+      "entrypoint": "tools/wave.py",
+      "status": "planned",
+      "milestone": "M2",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": null
+    },
+    {
+      "id": "wave.benchmark",
+      "command": "python3 tools/wave.py benchmark",
+      "entrypoint": "tools/wave.py",
+      "status": "planned",
+      "milestone": "M4",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": null
+    },
+    {
+      "id": "wave.package",
+      "command": "python3 tools/wave.py package",
+      "entrypoint": "tools/wave.py",
+      "status": "planned",
+      "milestone": "M4",
+      "effects": "see_docs_engineering_CLI",
+      "evidence_report": null
+    },
+    {
+      "id": "assets.gol.rebuild",
+      "command": "python3 tools/assets/rebuild_gol.py --legacy ../Wave --godot godot --output /tmp/gol.glb",
+      "entrypoint": "tools/assets/rebuild_gol.py",
+      "status": "verified",
+      "milestone": "M2",
+      "effects": "exports_one_glb_from_pinned_and_local_sources",
+      "evidence_report": "assets/gol/README.md",
+      "verified_environment": {
+        "os": "Debian 13.8 x86-64",
+        "godot": "4.7.2",
+        "scope": "offline_asset_conversion"
+      }
+    }
+  ]
+}

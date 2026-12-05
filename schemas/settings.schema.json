@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wave.invalid/schemas/v1/settings.schema.json",
+  "title": "Wave settings v1",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "example_only": {
+      "type": "boolean"
+    },
+    "graphics": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "enum": [
+            "economy",
+            "medium",
+            "high"
+          ]
+        },
+        "backend": {
+          "enum": [
+            "vulkan",
+            "opengl"
+          ]
+        },
+        "render_width": {
+          "type": "integer",
+          "minimum": 320
+        },
+        "render_height": {
+          "type": "integer",
+          "minimum": 200
+        },
+        "vsync": {
+          "type": "boolean"
+        },
+        "dynamic_resolution": {
+          "type": "boolean"
+        },
+        "mirror_quality": {
+          "enum": [
+            "environment",
+            "low",
+            "high"
+          ]
+        }
+      },
+      "required": [
+        "preset",
+        "backend",
+        "render_width",
+        "render_height",
+        "vsync",
+        "dynamic_resolution",
+        "mirror_quality"
+      ],
+      "additionalProperties": false
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "master": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "engine": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "effects": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "music": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mute_when_unfocused": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "master",
+        "engine",
+        "effects",
+        "music",
+        "mute_when_unfocused"
+      ],
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "gamepad_deadzone": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "steering_sensitivity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "look_sensitivity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "invert_look_y": {
+          "type": "boolean"
+        },
+        "reverse_policy": {
+          "enum": [
+            "brake_then_reverse",
+            "explicit_gear"
+          ]
+        }
+      },
+      "required": [
+        "gamepad_deadzone",
+        "steering_sensitivity",
+        "look_sensitivity",
+        "invert_look_y",
+        "reverse_policy"
+      ],
+      "additionalProperties": false
+    },
+    "locale": {
+      "const": "pt-BR"
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "example_only",
+    "graphics",
+    "audio",
+    "input",
+    "locale"
+  ],
+  "additionalProperties": false
+}

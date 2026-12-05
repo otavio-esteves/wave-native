@@ -1,0 +1,29 @@
+{
+  "$schema": "../schemas/settings.schema.json",
+  "schema_version": 1,
+  "example_only": true,
+  "graphics": {
+    "preset": "medium",
+    "backend": "vulkan",
+    "render_width": 1280,
+    "render_height": 720,
+    "vsync": true,
+    "dynamic_resolution": false,
+    "mirror_quality": "low"
+  },
+  "audio": {
+    "master": 0.8,
+    "engine": 1,
+    "effects": 0.8,
+    "music": 0.5,
+    "mute_when_unfocused": true
+  },
+  "input": {
+    "gamepad_deadzone": 0.15,
+    "steering_sensitivity": 1,
+    "look_sensitivity": 1,
+    "invert_look_y": false,
+    "reverse_policy": "brake_then_reverse"
+  },
+  "locale": "pt-BR"
+}

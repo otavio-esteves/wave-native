@@ -1,0 +1,21 @@
+material {
+    name: RearMirror,
+    shadingModel: unlit,
+    flipUV: false,
+    requires: [ uv0 ],
+    parameters: [ { type: sampler2d, name: reflection } ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        vec2 uv = getUV0();
+        // Clip to the 6 mm rounded corners of the original glass.
+        vec2 d = abs(uv - 0.5) * vec2(0.220, 0.053) - vec2(0.104, 0.0205);
+        if (length(max(d, 0.0)) > 0.006) discard;
+        // The reflected eye looks towards the rear, so its +X is the glass's -X.
+        // Render targets on the Vulkan backend are sampled from their top edge.
+        vec3 reflection = texture(materialParams_reflection, vec2(1.0) - uv).rgb;
+        material.baseColor = vec4(reflection * vec3(0.91, 0.94, 0.93), 1.0);
+    }
+}

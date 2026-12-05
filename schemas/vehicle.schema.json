@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wave.invalid/schemas/v1/vehicle.schema.json",
+  "title": "Wave vehicle v1",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "example_only": {
+      "type": "boolean"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parameter_origin": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "fixture",
+            "measurement",
+            "design",
+            "approximation"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "kind",
+        "notes",
+        "sources"
+      ],
+      "additionalProperties": false
+    },
+    "visual_asset_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "mass_kg": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "collision": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "box"
+            },
+            "half_extents_m": {
+              "$ref": "common.schema.json#/$defs/positive_vec3"
+            }
+          },
+          "required": [
+            "kind",
+            "half_extents_m"
+          ],
+          "additionalProperties": false
+        },
+        "center_of_mass_offset_m": {
+          "$ref": "common.schema.json#/$defs/vec3"
+        }
+      },
+      "required": [
+        "mass_kg",
+        "collision",
+        "center_of_mass_offset_m"
+      ],
+      "additionalProperties": false
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "idle_rpm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_rpm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "torque_curve": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rpm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "torque_nm": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "rpm",
+              "torque_nm"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "idle_rpm",
+        "max_rpm",
+        "torque_curve"
+      ],
+      "additionalProperties": false
+    },
+    "transmission": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "const": "automatic"
+        },
+        "forward_ratios": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "reverse_ratio": {
+          "type": "number",
+          "exclusiveMaximum": 0
+        },
+        "final_drive_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shift_time_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "mode",
+        "forward_ratios",
+        "reverse_ratio",
+        "final_drive_ratio",
+        "shift_time_s"
+      ],
+      "additionalProperties": false
+    },
+    "drivetrain": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "fwd"
+        },
+        "left_wheel_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "right_wheel_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "required": [
+        "kind",
+        "left_wheel_id",
+        "right_wheel_id"
+      ],
+      "additionalProperties": false
+    },
+    "wheels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "role": {
+            "enum": [
+              "front_left",
+              "front_right",
+              "rear_left",
+              "rear_right"
+            ]
+          },
+          "mount_position_m": {
+            "$ref": "common.schema.json#/$defs/vec3"
+          },
+          "radius_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "width_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "suspension_min_length_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "suspension_max_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "spring_frequency_hz": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "damping_ratio": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_steer_rad": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1.5707963267948966
+          },
+          "max_brake_torque_nm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_handbrake_torque_nm": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "mount_position_m",
+          "radius_m",
+          "width_m",
+          "suspension_min_length_m",
+          "suspension_max_length_m",
+          "spring_frequency_hz",
+          "damping_ratio",
+          "max_steer_rad",
+          "max_brake_torque_nm",
+          "max_handbrake_torque_nm"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "tires": {
+      "type": "object",
+      "properties": {
+        "longitudinal_friction_curve": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slip_ratio": {
+                "type": "number",
+                "minimum": 0
+              },
+              "coefficient": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "slip_ratio",
+              "coefficient"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2
+        },
+        "lateral_friction_curve": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slip_angle_rad": {
+                "type": "number",
+                "minimum": 0
+              },
+              "coefficient": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "slip_angle_rad",
+              "coefficient"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "longitudinal_friction_curve",
+        "lateral_friction_curve"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "example_only",
+    "id",
+    "display_name",
+    "parameter_origin",
+    "visual_asset_id",
+    "body",
+    "engine",
+    "transmission",
+    "drivetrain",
+    "wheels",
+    "tires"
+  ],
+  "additionalProperties": false
+}

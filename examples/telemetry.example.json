@@ -1,0 +1,62 @@
+{
+  "$schema": "../schemas/telemetry.schema.json",
+  "schema_version": 1,
+  "example_only": true,
+  "session_id": "session.fixture",
+  "state_tick": 0,
+  "simulation_time_s": 0,
+  "vehicle_id": "vehicle.fixture",
+  "pose": {
+    "position_m": [
+      0,
+      0.8,
+      0
+    ],
+    "orientation_xyzw": [
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "linear_velocity_mps": [
+    0,
+    0,
+    0
+  ],
+  "angular_velocity_radps": [
+    0,
+    0,
+    0
+  ],
+  "rpm": 900,
+  "gear": 0,
+  "wheel_states": [
+    {
+      "wheel_id": "wheel.front_left",
+      "has_contact": false,
+      "suspension_length_m": 0.35,
+      "slip_ratio": null
+    },
+    {
+      "wheel_id": "wheel.front_right",
+      "has_contact": false,
+      "suspension_length_m": 0.35,
+      "slip_ratio": null
+    },
+    {
+      "wheel_id": "wheel.rear_left",
+      "has_contact": false,
+      "suspension_length_m": 0.35,
+      "slip_ratio": null
+    },
+    {
+      "wheel_id": "wheel.rear_right",
+      "has_contact": false,
+      "suspension_length_m": 0.35,
+      "slip_ratio": null
+    }
+  ],
+  "last_input_tick": null,
+  "actions_applied": null
+}

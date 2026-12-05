@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schemas/scenario.schema.json",
+  "schema_version": 1,
+  "example_only": false,
+  "id": "scenario.yard.braking",
+  "map_id": "map.yard",
+  "vehicle_id": "vehicle.gol1000",
+  "spawn_id": "spawn.start",
+  "physics_hz": 120,
+  "duration_ticks": 720,
+  "rng_seed": 42,
+  "simulation_profile_id": "simulation.yard.v1",
+  "input_keyframes": [
+    {
+      "tick": 0,
+      "actions": {
+        "throttle": 0,
+        "brake": 0,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "drive",
+        "reset_vehicle": false
+      }
+    },
+    {
+      "tick": 120,
+      "actions": {
+        "throttle": 0.5,
+        "brake": 0,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "drive",
+        "reset_vehicle": false
+      }
+    },
+    {
+      "tick": 420,
+      "actions": {
+        "throttle": 0,
+        "brake": 1,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "drive",
+        "reset_vehicle": false
+      }
+    }
+  ],
+  "assertion_profile_id": "assertions.none"
+}

@@ -1,0 +1,12 @@
+/build/
+/out/
+/artifacts/
+/assets/cooked/
+/deps/cache/
+/deps/sdk/
+/.venv/
+__pycache__/
+*.pyc
+/CMakeUserPresets.json
+/compile_commands.json
+/tools/docs/validation-local.json

@@ -1,0 +1,24 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "linux-yard",
+      "displayName": "Pátio do Gol (Linux)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "clang++-18"
+      }
+    },
+    {
+      "name": "linux-headless",
+      "inherits": "linux-yard",
+      "cacheVariables": {"WAVE_GRAPHICS": "OFF"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "linux-yard", "configurePreset": "linux-yard"},
+    {"name": "linux-headless", "configurePreset": "linux-headless"}
+  ]
+}

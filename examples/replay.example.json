@@ -1,0 +1,81 @@
+{
+  "$schema": "../schemas/replay.schema.json",
+  "schema_version": 1,
+  "example_only": true,
+  "id": "replay.fixture",
+  "build": {
+    "source_commit": "0000000000000000000000000000000000000000",
+    "dirty": false,
+    "diff_sha256": null,
+    "toolchain_id": "example.no_build",
+    "platform": "linux-x86_64",
+    "simulation_build_id": "example.not_executed",
+    "jolt_version": "candidate.5.7.0",
+    "simulation_config_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "asset_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "physics_build_flags": [
+      "EXAMPLE_ONLY_NO_EXECUTION"
+    ]
+  },
+  "initial_scenario_id": "scenario.straight.fixture",
+  "initial_state_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "physics_hz": 120,
+  "rng_seed": 42,
+  "duration_ticks": 4,
+  "frames": [
+    {
+      "tick": 0,
+      "actions": {
+        "throttle": 0,
+        "brake": 0,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "drive",
+        "reset_vehicle": false
+      }
+    },
+    {
+      "tick": 1,
+      "actions": {
+        "throttle": 0,
+        "brake": 0,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "hold",
+        "reset_vehicle": false
+      }
+    },
+    {
+      "tick": 2,
+      "actions": {
+        "throttle": 0,
+        "brake": 0,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "hold",
+        "reset_vehicle": false
+      }
+    },
+    {
+      "tick": 3,
+      "actions": {
+        "throttle": 0,
+        "brake": 0,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "hold",
+        "reset_vehicle": false
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "state_tick": 0,
+      "state_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "state_tick": 4,
+      "state_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

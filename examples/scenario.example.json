@@ -1,0 +1,49 @@
+{
+  "$schema": "../schemas/scenario.schema.json",
+  "schema_version": 1,
+  "example_only": true,
+  "id": "scenario.straight.fixture",
+  "map_id": "map.fixture",
+  "vehicle_id": "vehicle.fixture",
+  "spawn_id": "spawn.start",
+  "physics_hz": 120,
+  "duration_ticks": 1200,
+  "rng_seed": 42,
+  "simulation_profile_id": "simulation.fixture.v1",
+  "input_keyframes": [
+    {
+      "tick": 0,
+      "actions": {
+        "throttle": 0,
+        "brake": 0,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "drive",
+        "reset_vehicle": false
+      }
+    },
+    {
+      "tick": 120,
+      "actions": {
+        "throttle": 0.5,
+        "brake": 0,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "drive",
+        "reset_vehicle": false
+      }
+    },
+    {
+      "tick": 900,
+      "actions": {
+        "throttle": 0,
+        "brake": 1,
+        "steering": 0,
+        "handbrake": 0,
+        "gear_request": "drive",
+        "reset_vehicle": false
+      }
+    }
+  ],
+  "assertion_profile_id": "assertions.fixture.v1"
+}

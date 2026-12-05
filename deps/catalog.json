@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "catalog_date": "2026-12-04",
+  "catalog_kind": "design_candidates_not_build_lock",
+  "notes": [
+    "Commits resolvidos em upstream, sem compilar a stack completa.",
+    "Não consumir este catálogo como lockfile homologado.",
+    "M0 cria dependencies.lock.json com versões, artefatos, hashes, toolchain, flags e transitivas realmente utilizadas.",
+    "Valores null representam decisões honestamente ainda não fixadas, nunca pins válidos para um release."
+  ],
+  "dependencies": [
+    {
+      "id": "filament",
+      "role": "render_runtime",
+      "stage": "M0",
+      "repository": "https://github.com/google/filament",
+      "candidate_tag": "v1.81.1",
+      "candidate_commit": "c32f31328236f09408d49614c9d61a218064e86a",
+      "candidate_release_url": "https://github.com/google/filament/releases/tag/v1.81.1",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "Apache-2.0",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "jolt",
+      "role": "simulation",
+      "stage": "M0",
+      "repository": "https://github.com/jrouwe/JoltPhysics",
+      "candidate_tag": "v5.7.0",
+      "candidate_commit": "cf16769bb0ede9c45d57d06068ff0689e9702f5c",
+      "candidate_release_url": "https://github.com/jrouwe/JoltPhysics/releases/tag/v5.7.0",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "MIT",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "sdl",
+      "role": "platform",
+      "stage": "M0",
+      "repository": "https://github.com/libsdl-org/SDL",
+      "candidate_tag": "release-3.4.22",
+      "candidate_commit": "4efb4a0d95e8187a77f2574d197e6843e483c5bf",
+      "candidate_release_url": "https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "Zlib",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "miniaudio",
+      "role": "audio",
+      "stage": "M3",
+      "repository": "https://github.com/mackron/miniaudio",
+      "candidate_tag": "0.11.26",
+      "candidate_commit": "877ea4a7c2601c7b0f2a44e83dfac42e6470fea6",
+      "candidate_release_url": "https://github.com/mackron/miniaudio/releases/tag/0.11.26",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "MIT-0",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "rmlui",
+      "role": "player_ui_conditional",
+      "stage": "M2",
+      "repository": "https://github.com/mikke89/RmlUi",
+      "candidate_tag": "6.3",
+      "candidate_commit": "ba95ffe8bfb6370efb2cdcca927eaad4710c5413",
+      "candidate_release_url": "https://github.com/mikke89/RmlUi/releases/tag/6.3",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "MIT",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "glm",
+      "role": "domain_math",
+      "stage": "M0",
+      "repository": "https://github.com/g-truc/glm",
+      "candidate_tag": "1.0.3",
+      "candidate_commit": "8d1fd52e5ab5590e2c81768ace50c72bae28f2ed",
+      "candidate_release_url": "https://github.com/g-truc/glm/releases/tag/1.0.3",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "MIT",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "json",
+      "role": "data_parser",
+      "stage": "M0",
+      "repository": "https://github.com/nlohmann/json",
+      "candidate_tag": "v3.12.0",
+      "candidate_commit": "55f93686c01528224f448c19128836e7df245f72",
+      "candidate_release_url": "https://github.com/nlohmann/json/releases/tag/v3.12.0",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "MIT",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "catch2",
+      "role": "tests",
+      "stage": "M0",
+      "repository": "https://github.com/catchorg/Catch2",
+      "candidate_tag": "v3.16.1",
+      "candidate_commit": "08092139210881f01a34e60c5f2fd6afa0ea4024",
+      "candidate_release_url": "https://github.com/catchorg/Catch2/releases/tag/v3.16.1",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "BSL-1.0",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "tracy",
+      "role": "profiling_optional",
+      "stage": "M1",
+      "repository": "https://github.com/wolfpld/tracy",
+      "candidate_tag": "v0.15.0",
+      "candidate_commit": "f2a4f2529e7e71844c9e434b877770a21ecf7587",
+      "candidate_release_url": "https://github.com/wolfpld/tracy/releases/tag/v0.15.0",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "BSD-3-Clause",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "meshoptimizer",
+      "role": "offline_optimization_conditional",
+      "stage": "M2",
+      "repository": "https://github.com/zeux/meshoptimizer",
+      "candidate_tag": "v1.3",
+      "candidate_commit": "9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
+      "candidate_release_url": "https://github.com/zeux/meshoptimizer/releases/tag/v1.3",
+      "selection_status": "selected_not_integration_tested",
+      "license_primary": "MIT",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "jsonschema",
+      "role": "schema_validation",
+      "stage": "documentation",
+      "repository": "https://github.com/python-jsonschema/jsonschema",
+      "candidate_tag": "v4.26.0",
+      "candidate_commit": "a7277432b0f7bcd0551f6e589d30457017125df4",
+      "candidate_release_url": "https://github.com/python-jsonschema/jsonschema/releases/tag/v4.26.0",
+      "selection_status": "documentation_validator_executed",
+      "license_primary": "MIT",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "dear_imgui",
+      "role": "debug_ui",
+      "stage": "M1",
+      "repository": "https://github.com/google/filament/tree/c32f31328236f09408d49614c9d61a218064e86a/third_party/imgui",
+      "candidate_tag": "bundled_with_v1.81.1",
+      "candidate_commit": "c32f31328236f09408d49614c9d61a218064e86a",
+      "selection_status": "embedded_version_verified_in_candidate_integration_pending",
+      "license_primary": "MIT",
+      "license_inventory_complete": false,
+      "embedded_version": "1.92.5"
+    },
+    {
+      "id": "freetype",
+      "role": "font_rasterization_conditional",
+      "stage": "M2",
+      "repository": "https://gitlab.freedesktop.org/freetype/freetype",
+      "candidate_tag": null,
+      "candidate_commit": null,
+      "selection_status": "pin_after_rmlui_gate",
+      "license_primary": "FTL",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "pillow",
+      "role": "offline_png_conversion",
+      "stage": "M2",
+      "repository": "https://github.com/python-pillow/Pillow",
+      "candidate_tag": "13.0.0",
+      "candidate_commit": null,
+      "selection_status": "available_in_documentation_environment_not_runtime_tested",
+      "license_primary": "MIT-CMU",
+      "license_inventory_complete": false
+    },
+    {
+      "id": "gltf_validator",
+      "role": "asset_validation_offline",
+      "stage": "M2",
+      "repository": "https://github.com/KhronosGroup/glTF-Validator",
+      "candidate_tag": null,
+      "candidate_commit": null,
+      "selection_status": "pin_cli_artifact_in_M2",
+      "license_primary": "Apache-2.0",
+      "license_inventory_complete": false
+    }
+  ]
+}
