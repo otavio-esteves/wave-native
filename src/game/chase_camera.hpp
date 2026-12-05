@@ -62,9 +62,9 @@ struct ChasePlacement {
 inline ChasePlacement chase_placement(const Pose& pose, const CameraView& camera) {
     const float heading = chassis_heading(pose);
     const float azimuth = heading + camera.chaseLag + camera.yaw;
-    const float elevation = std::clamp(.32f + camera.pitch, -.055f, 1.24f);
+    const float elevation = std::clamp(.185f + camera.pitch, -.055f, 1.24f);
     const float speed = std::clamp(std::abs(pose.speed) / 20.f, 0.f, 1.f);
-    const float radius = (5.8f + .5f * speed) / std::clamp(camera.zoom, .72f, 1.8f);
+    const float radius = (5.50f + .42f * speed) / std::clamp(camera.zoom, .72f, 1.8f);
     const float groundRadius = radius * std::cos(elevation);
     ChasePlacement::Point eye{pose.x + std::sin(azimuth) * groundRadius,
                               pose.y + .8f + std::sin(elevation) * radius,
@@ -76,9 +76,9 @@ inline ChasePlacement chase_placement(const Pose& pose, const CameraView& camera
     // Look down the road when following. A side or front inspection faces the body.
     const float lead = (1.05f + .75f * speed) * std::max(0.f, std::cos(camera.yaw));
     const ChasePlacement::Point target{pose.x - std::sin(heading) * lead,
-                                       std::max(1.12f, pose.y + 1.12f),
+                                       std::max(1.30f, pose.y + 1.30f),
                                        pose.z - std::cos(heading) * lead};
-    return {eye, target, 48.f + 3.f * speed};
+    return {eye, target, 45.f + 3.f * speed};
 }
 
 }  // namespace wave
