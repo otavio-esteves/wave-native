@@ -39,7 +39,7 @@ def main():
         if command == "build":
             p.add_argument("--target")
         if command == "test":
-            p.add_argument("--suite", choices=("sim",), default="sim")
+            p.add_argument("--suite", choices=("sim", "presentation"))
         if command == "simulate":
             p.add_argument("--scenario", type=Path, default=DEFAULT_SCENARIO)
             p.add_argument("--ticks", type=int)
@@ -68,8 +68,9 @@ def main():
         target = ["--target", args.target] if args.target else []
         return run(["cmake", "--build", "--preset", args.preset, "--parallel", "3", *target]).returncode
     if args.command == "test":
+        labels = ["-L", args.suite] if args.suite else []
         return run(["ctest", "--test-dir", str(target_dir), "--output-on-failure",
-                    "--no-tests=error", "-L", "sim"]).returncode
+                    "--no-tests=error", *labels]).returncode
     if args.command == "play":
         return run([target_dir / "wave_app"]).returncode
 

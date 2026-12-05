@@ -55,6 +55,11 @@ void run() {
     double accumulator = 0;
     bool reverse = false, reset = false;
     wave::CameraView camera;
+    wave::ChaseCamera chase;
+    const auto recenter = [&] {
+        camera = {.cockpit = camera.cockpit};
+        chase = {};
+    };
     int title_speed = -1;
     bool title_reverse = false;
     std::uint64_t delayed_frames = 0;
@@ -69,6 +74,7 @@ void run() {
                 clock = Clock::now();
                 accumulator = 0;
                 previous = current;
+                recenter();
             }
             if (event.type == SDL_EVENT_MOUSE_MOTION &&
                 (event.motion.state & SDL_BUTTON_LMASK)) {
@@ -80,7 +86,7 @@ void run() {
                     camera.pitch = std::clamp(camera.pitch - pitch_delta, -1.13f, 0.87f);
                 } else {
                     camera.yaw = std::remainder(yaw, 2.f * std::numbers::pi_v<float>);
-                    camera.pitch = std::clamp(camera.pitch + pitch_delta, -0.27f, 1.05f);
+                    camera.pitch = std::clamp(camera.pitch + pitch_delta, -.375f, .92f);
                 }
             }
             if (event.type == SDL_EVENT_MOUSE_WHEEL) {
@@ -92,8 +98,7 @@ void run() {
             if (event.key.scancode == SDL_SCANCODE_R) reset = true;
             if (event.key.scancode == SDL_SCANCODE_C) {
                 camera.cockpit = !camera.cockpit;
-                camera.yaw = camera.pitch = 0;
-                camera.zoom = 1.f;
+                recenter();
             }
         }
 
@@ -123,8 +128,7 @@ void run() {
                 current = drive.pose();
                 if (reset) {
                     previous = current;
-                    camera.yaw = camera.pitch = 0;
-                    camera.zoom = 1.f;
+                    recenter();
                 }
                 reset = false;
                 accumulator -= dt;
@@ -133,8 +137,12 @@ void run() {
 
         int width = 0, height = 0;
         if (!SDL_GetWindowSizeInPixels(window.get(), &width, &height)) throw std::runtime_error(SDL_GetError());
-        if (!(flags & SDL_WINDOW_MINIMIZED) && width > 0 && height > 0)
-            yard.draw(wave::interpolate(previous, current, static_cast<float>(accumulator / dt)), width, height, camera);
+        if (!(flags & SDL_WINDOW_MINIMIZED) && width > 0 && height > 0) {
+            const auto pose = wave::interpolate(previous, current, static_cast<float>(accumulator / dt));
+            const bool inspecting = SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_LMASK;
+            chase.update(camera, pose, active ? static_cast<float>(elapsed) : 0.f, inspecting);
+            yard.draw(pose, width, height, camera);
+        }
         int speed = static_cast<int>(std::lround(std::abs(current.speed) * 3.6f));
         if (speed != title_speed || reverse != title_reverse) {
             char title[180];

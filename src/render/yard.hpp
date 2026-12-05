@@ -1,16 +1,8 @@
 #pragma once
 
+#include "game/chase_camera.hpp"
+
 namespace wave {
-
-struct Pose;
-
-// Orbit offsets in radians are presentation state, independent of vehicle input.
-struct CameraView {
-    bool cockpit{true};
-    float yaw{};
-    float pitch{};
-    float zoom{1.f};
-};
 
 // The SDL adapter retains the native window until this renderer is destroyed.
 // assetDirectory contains cooked GLBs and the daylight environment.

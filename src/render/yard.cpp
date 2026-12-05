@@ -291,18 +291,10 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
         const double fov = 2. * std::atan(std::tan(61. * radians / 2.) / zoom) / radians;
         s.camera->setProjection(fov, aspect, .035, 330.);
     } else {
-        // A low rear three-quarter view follows yaw; roll never tips the horizon.
-        const math::float3 back = orientation * math::float3{0,0,1};
-        const float heading = std::atan2(back.x, back.z);
-        const float azimuth = heading - .56f + camera.yaw;
-        const float elevation = std::clamp(.205f + camera.pitch, -.055f, 1.24f);
-        const math::float3 offset{std::sin(azimuth) * std::cos(elevation),
-                                  std::sin(elevation), std::cos(azimuth) * std::cos(elevation)};
-        const math::float3 center = position + math::float3{0,.78f,0};
-        const math::float3 eye = center + offset * (5.0f / zoom);
-        const math::float3 target = center - math::float3{std::sin(heading),0,std::cos(heading)} * .45f;
-        s.camera->lookAt(math::double3(eye), math::double3(target));
-        s.camera->setProjection(47., aspect, .09, 330.);
+        const auto chase = chase_placement(pose, camera);
+        s.camera->lookAt({chase.eye.x, chase.eye.y, chase.eye.z},
+                         {chase.target.x, chase.target.y, chase.target.z});
+        s.camera->setProjection(chase.fov, aspect, .09, 330.);
     }
     s.view->setAmbientOcclusionOptions(camera.cockpit ? cabinOcclusion : exteriorOcclusion);
     s.view->setColorGrading(camera.cockpit ? s.cabinGrade : nullptr);
