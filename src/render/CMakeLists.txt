@@ -31,7 +31,7 @@ foreach(surface asphalt concrete)
 endforeach()
 add_custom_command(OUTPUT "${asset_dir}/yard.glb"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/make_yard.py" "${asset_dir}"
-    DEPENDS make_yard.py ${yard_textures} "${yard_sources}/gol_ground_visibility.png" VERBATIM)
+    DEPENDS make_yard.py inspection_canopy.py ${yard_textures} "${yard_sources}/gol_ground_visibility.png" VERBATIM)
 add_custom_command(OUTPUT ${daylight_assets}
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${daylight_dir}"
     COMMAND "${WAVE_FILAMENT_SDK}/bin/cmgen" -q --size=256 --ibl-samples=256
@@ -39,7 +39,21 @@ add_custom_command(OUTPUT ${daylight_assets}
     COMMAND "${WAVE_FILAMENT_SDK}/bin/cmgen" -q --size=1024 --format=ktx
         "--extract=${daylight_dir}" "${yard_sources}/park_parking.hdr"
     DEPENDS "${yard_sources}/park_parking_indirect.hdr" "${yard_sources}/park_parking.hdr" "${WAVE_FILAMENT_SDK}/bin/cmgen" VERBATIM)
-add_custom_target(wave_yard_assets DEPENDS "${asset_dir}/yard.glb" ${daylight_assets})
+set(probe_names open)
+foreach(z 8 17 26)
+    foreach(x -18 0 18)
+        list(APPEND probe_names "x${x}_z${z}")
+    endforeach()
+endforeach()
+foreach(probe IN LISTS probe_names)
+    set(src "${yard_sources}/inspection_probes/${probe}.ktx")
+    set(dst "${asset_dir}/inspection_probes/${probe}.ktx")
+    add_custom_command(OUTPUT "${dst}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${asset_dir}/inspection_probes"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${src}" "${dst}" DEPENDS "${src}" VERBATIM)
+    list(APPEND inspection_assets "${dst}")
+endforeach()
+add_custom_target(wave_yard_assets DEPENDS "${asset_dir}/yard.glb" ${daylight_assets} ${inspection_assets})
 
 set(mirror_package "${asset_dir}/rear_mirror.filamat")
 add_custom_command(OUTPUT "${mirror_package}"
@@ -49,7 +63,7 @@ add_custom_command(OUTPUT "${mirror_package}"
     DEPENDS rear_mirror.mat "${WAVE_FILAMENT_SDK}/bin/matc" VERBATIM)
 add_custom_target(wave_mirror_material DEPENDS "${mirror_package}")
 
-add_library(wave_render STATIC yard.cpp rear_mirror.cpp vehicle_lights.cpp)
+add_library(wave_render STATIC yard.cpp rear_mirror.cpp vehicle_lights.cpp inspection_reflections.cpp)
 add_dependencies(wave_render wave_mirror_material)
 add_dependencies(wave_render wave_yard_assets)
 target_include_directories(wave_render PUBLIC "${PROJECT_SOURCE_DIR}/src")

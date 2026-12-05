@@ -6,6 +6,8 @@ import struct
 import sys
 from pathlib import Path
 
+from inspection_canopy import CANOPY_FINISHES, canopy_triangles
+
 OUT = Path(sys.argv[1])
 SURFACES = Path(__file__).resolve().parents[2] / "assets/yard"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -19,6 +21,7 @@ colors = {
     "rubber": (0.035, 0.045, 0.047),
     "steel": (0.23, 0.26, 0.26),
 }
+colors.update({name: finish[0] for name, finish in CANOPY_FINISHES.items()})
 faces = {k: [] for k in colors}
 
 
@@ -133,6 +136,9 @@ for x in (-26.2, 26.2):
         inward = -math.copysign(1, x)
         box("steel", x + inward * 0.78, 7.6, z, 1.72, 0.13, 0.11)
         box("rubber", x + inward * 1.52, 7.51, z, 0.68, 0.17, 0.4)
+for material, a, b, c in canopy_triangles():
+    polygon(material, (a, b, c))
+
 blob = bytearray()
 views, accessors = [], []
 
@@ -200,6 +206,10 @@ for name, color in colors.items():
     verts, normals = zip(*faces[name])
     attrs = {"POSITION": accessor(verts, True), "NORMAL": accessor(normals)}
     material = {"name": name, "pbrMetallicRoughness": pbr}
+    if name == "canopy_skylight":
+        material["emissiveFactor"] = [0.81, 0.78, 0.69]
+    if name in CANOPY_FINISHES:
+        _, pbr["metallicFactor"], pbr["roughnessFactor"] = CANOPY_FINISHES[name]
     if name in ("asphalt", "concrete"):
         # Physical tile widths from the scanned materials, converted to metres.
         scale = 4.04 if name == "asphalt" else 1.59
@@ -217,6 +227,12 @@ for name, color in colors.items():
         material["occlusionTexture"] = arm
         pbr["roughnessFactor"] = 1
         pbr["metallicRoughnessTexture"] = arm
+    elif name == "workshop_render":
+        attrs.update(surface_mapping(verts, normals, 1.59))
+        color_map, grain, arm = surface_textures["concrete"]
+        pbr["baseColorTexture"] = color_map
+        pbr["metallicRoughnessTexture"] = arm
+        material["normalTexture"] = {**grain, "scale": 0.40}
     elif name in ("paint", "amber", "reflector"):
         # Paint sits on the same aggregate, with the road normal and roughness
         # continuing across the edge of each stripe.

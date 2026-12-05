@@ -1,4 +1,6 @@
 #include "render/yard.hpp"
+#include "render/inspection_reflections.hpp"
+#include "render/read_asset.hpp"
 #include "render/rear_mirror.hpp"
 #include "render/vehicle_lights.hpp"
 #include "core/drive_types.hpp"
@@ -32,7 +34,6 @@
 #include <cmath>
 #include <numbers>
 #include <filesystem>
-#include <fstream>
 #include <memory>
 #include <stdexcept>
 #include <string_view>
@@ -51,19 +52,6 @@ constexpr AmbientOcclusionOptions exteriorOcclusion{
     .quality = QualityLevel::MEDIUM, .enabled = true
 };
 
-std::vector<uint8_t> readAsset(const fs::path& path) {
-    std::ifstream stream(path, std::ios::binary | std::ios::ate);
-    auto length = stream.tellg();
-    if (length <= 0 || length > 256 * 1024 * 1024) {
-        throw std::runtime_error("Recurso ausente, vazio ou grande demais: " + path.string());
-    }
-    std::vector<uint8_t> bytes(static_cast<size_t>(length));
-    stream.seekg(0);
-    if (!stream.read(reinterpret_cast<char*>(bytes.data()), length)) {
-        throw std::runtime_error("Erro de leitura: " + path.string());
-    }
-    return bytes;
-}
 }  // namespace
 
 struct Yard::Scene {
@@ -99,6 +87,8 @@ struct Yard::Scene {
     Texture* reflections{};
     Skybox* sky{};
     IndirectLight* light{};
+    IndirectLight* bayLight{};
+    std::unique_ptr<InspectionReflections> bayReflections;
     bool highQualityRequested{};
 
     void configureSampling() {
@@ -224,6 +214,10 @@ struct Yard::Scene {
         light = IndirectLight::Builder().rotation(math::mat3f(parkRotation))
                     .reflections(reflections).irradiance(3, sh)
                     .intensity(49500.f).build(*engine);
+        bayReflections = std::make_unique<InspectionReflections>(*engine, dir / "inspection_probes");
+        bayLight = IndirectLight::Builder().rotation(math::mat3f(parkRotation))
+                    .reflections(bayReflections->texture()).irradiance(3, sh)
+                    .intensity(49500.f).build(*engine);
         sky = Skybox::Builder().environment(skyTexture).showSun(false).build(*engine);
         world->setIndirectLight(light);
         world->setSkybox(sky);
@@ -259,6 +253,8 @@ struct Yard::Scene {
             delete materials;
         }
         textureDecoder.reset();
+        engine->destroy(bayLight);
+        bayReflections.reset();
         engine->destroy(light);
         engine->destroy(sky);
         engine->destroy(reflections);
@@ -297,6 +293,8 @@ bool Yard::highQuality() const {
 void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraView& camera) {
     if (pixelWidth < 1 || pixelHeight < 1) return;
     auto& s = *scene_;
+    auto* light = s.bayReflections->update(pose.x, pose.z) ? s.bayLight : s.light;
+    if (light != s.world->getIndirectLight()) s.world->setIndirectLight(light);
     s.lights->update(pose.brakeLights, pose.reverseLights);
     const math::quatf orientation{pose.qw, pose.qx, pose.qy, pose.qz};
     const math::float3 position{pose.x, pose.y, pose.z};
@@ -349,11 +347,18 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
         // A shoulder check moves the eye towards the aisle to clear the headrest.
         const float shoulder = std::clamp((std::abs(camera.yaw) - 1.35f) / 1.2f, 0.f, 1.f);
         const auto& eyeFrame = transforms.getWorldTransform(s.driverEye);
-        const math::float3 eye = (eyeFrame * math::float4{.21f * shoulder, 0, 0, 1}).xyz;
+        const auto eyeOffset = mix(math::float3{.045f, -.012f, -.03f},
+                                   math::float3{.21f, 0, 0}, shoulder);
+        const math::float3 eye = (eyeFrame * math::float4{eyeOffset, 1.f}).xyz;
         const auto yaw = math::quatf::fromAxisAngle(math::float3{0,1,0},
             std::clamp(camera.yaw, -2.83f, 2.83f));
-        const auto pitch = math::quatf::fromAxisAngle(math::float3{1,0,0},
-            std::clamp(camera.pitch, -1.13f, .87f));
+        // The neutral sightline includes the instruments. Manual look still reaches
+        // both original pitch limits, and returns to level for a shoulder check.
+        const float restPitch = -.18f * (1.f - shoulder);
+        const float glance = std::clamp(camera.pitch, -1.13f, .87f);
+        const float tilt = glance < 0.f ? std::lerp(restPitch, -1.13f, -glance / 1.13f)
+                                        : std::lerp(restPitch, .87f, glance / .87f);
+        const auto pitch = math::quatf::fromAxisAngle(math::float3{1,0,0}, tilt);
         const math::float3 ahead = eyeFrame.upperLeft() * (yaw * pitch * math::float3{0,0,-1});
         s.camera->lookAt(math::double3(eye), math::double3(eye + ahead),
                          math::double3(eyeFrame[1].xyz));

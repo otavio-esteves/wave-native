@@ -80,4 +80,33 @@ int main() {
     check(crossing > 0 && crossing < 1 &&
           std::lerp(wall.target.y, wall.eye.y, crossing) > 1.1f,
           "The line of sight must clear the top of the perimeter wall.");
+
+    pose = {};
+    pose.z = 17.f;
+    camera.zoom = .72f;
+    camera.pitch = .92f;
+    for (int degree = 0; degree < 360; ++degree) {
+        camera.yaw = degree * pi / 180.f;
+        const auto inspected = wave::chase_placement(pose, camera);
+        const float distance = std::hypot(inspected.eye.x - pose.x, inspected.eye.y - .8f,
+                                          inspected.eye.z - pose.z);
+        check(inspected.eye.y < 3.56f && std::abs(distance - 5.5f / .72f) < .001f,
+              "An overhead inspection must fit below the trusses without zooming into the car.");
+    }
+    pose.z = -18.f;
+    check(wave::chase_placement(pose, camera).eye.y > 7.f,
+          "The elevated inspection must regain its full height in the open yard.");
+    pose.x = 20.8f;
+    pose.z = 15.55f;
+    camera.pitch = 0.f;
+    camera.yaw = pi / 2.f;
+    const auto pillar = wave::chase_placement(pose, camera);
+    check(pillar.eye.x > 21.7f && pillar.eye.x < 22.54f,
+          "The side inspection must stay outside the support footing and clear of the car.");
+    pose.x = -14.f;
+    pose.z = -34.5f;
+    camera.yaw = pi;
+    const auto shop = wave::chase_placement(pose, camera);
+    check(shop.eye.z > -38.1f && shop.eye.z < -37.6f,
+          "The far-end inspection must stop ahead of the workshop awning.");
 }
