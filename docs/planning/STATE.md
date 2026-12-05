@@ -13,7 +13,7 @@
 
 ## Verificação e limites
 
-O [teste de perseguição no Linux](PERSEGUICAO.md) registra a nova traseira, as luzes de freio e de ré e a câmera em movimento. O [teste anterior da cabine, do exterior e dos controles](GOL_TEST.md) registra capturas do jogo e a comparação física da mesma curva com e sem freio de mão. O [relatório da primeira sessão](YARD_TEST.md) registra a base de condução e colisão no Linux. Os ajustes físicos são provisórios. Gravação de replay, telemetria completa, áudio e menu continuam no roteiro.
+A [verificação gráfica em 1920 × 1080](GOL_1080P.md) registra os contornos, os materiais do Gol e o custo de cada modo na GPU de teste. O [teste de perseguição no Linux](PERSEGUICAO.md) registra a nova traseira, as luzes de freio e de ré e a câmera em movimento. O [teste anterior da cabine, do exterior e dos controles](GOL_TEST.md) registra capturas do jogo e a comparação física da mesma curva com e sem freio de mão. O [relatório da primeira sessão](YARD_TEST.md) registra a base de condução e colisão no Linux. Os ajustes físicos são provisórios. Gravação de replay, telemetria completa, áudio e menu continuam no roteiro.
 
 ## Continuidade
 

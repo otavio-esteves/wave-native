@@ -4,6 +4,8 @@
 
 O [registro de comandos](../commands.json) é a fonte de estado. O wrapper oferece `doctor`, `configure`, `build`, `test`, `play` e `simulate` para o pátio. `test` executa todos os testes. Use `--suite sim` para selecionar os de simulação, `--suite presentation` para o posicionamento da câmera ou `--suite assets` para a preparação do Gol no preset gráfico. O preset padrão é `linux-yard`. A variante `linux-headless` permite compilar e testar em CPU. A tabela adiante inclui opções e comandos para fases futuras. Consulte `python3 tools/wave.py COMANDO --help` para a interface disponível.
 
+O comando `play` abre na resolução do monitor. A opção `--windowed` inicia em janela, e F11 alterna os modos durante a condução.
+
 O wrapper Python será a interface comum de desenvolvimento. Ele chama CMake, ferramentas de assets e os executáveis certos sem esconder logs e códigos de saída. O jogo distribuído será `wave_app`; simulações usam `wave_cli`. Python não integra o runtime instalado.
 
 ## Regras transversais

@@ -2,6 +2,8 @@
 
 O pátio roda no Linux x86-64 com SDL3, X11/XWayland e Filament Vulkan. A perseguição é a vista inicial. A sessão também oferece cabine e retrovisor central. As seções abaixo também descrevem o trabalho previsto para outros mapas, plataformas e ferramentas. [Teste da câmera e do Gol no pátio](../planning/PERSEGUICAO.md)
 
+A janela do jogo abre em tela cheia na resolução do monitor. No pátio Full HD, o Filament renderiza a vista principal com amostragem espacial acima da resolução de saída. F8 alterna entre padrão e alto. O limite interno é 3840 × 2160. A troca de câmera mantém os contornos independentes dos quadros anteriores. [Comparação em Full HD](../planning/GOL_1080P.md)
+
 ## 1. Decisão e fronteira
 
 O Wave usa Filament como biblioteca de renderização. O jogo controla seu ciclo de execução, conteúdo, câmera e apresentação; Filament controla a execução gráfica. Esta escolha reduz o trabalho necessário para obter materiais e iluminação utilizáveis, preservando a operação por código e terminal.

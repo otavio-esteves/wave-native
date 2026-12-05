@@ -65,7 +65,7 @@
       "status": "verified",
       "milestone": "M0",
       "effects": "see_docs_engineering_CLI",
-      "evidence_report": "docs/planning/PERSEGUICAO.md",
+      "evidence_report": "docs/planning/GOL_1080P.md",
       "verified_environment": {
         "os": "Debian 13.8 x86-64",
         "scope": "linux_test_yard"
@@ -78,7 +78,7 @@
       "status": "verified",
       "milestone": "M0",
       "effects": "see_docs_engineering_CLI",
-      "evidence_report": "docs/planning/PERSEGUICAO.md",
+      "evidence_report": "docs/planning/GOL_1080P.md",
       "verified_environment": {
         "os": "Debian 13.8 x86-64",
         "scope": "linux_test_yard"
@@ -91,7 +91,7 @@
       "status": "verified",
       "milestone": "M0",
       "effects": "see_docs_engineering_CLI",
-      "evidence_report": "docs/planning/PERSEGUICAO.md",
+      "evidence_report": "docs/planning/GOL_1080P.md",
       "verified_environment": {
         "os": "Debian 13.8 x86-64",
         "scope": "linux_test_yard"
