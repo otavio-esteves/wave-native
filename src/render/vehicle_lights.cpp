@@ -32,6 +32,8 @@ VehicleLights::VehicleLights(filament::Engine& engine, filament::gltfio::Filamen
     };
     brake_ = bulb("BrakeLamps");
     reverse_ = bulb("ReverseLamps");
+    // The transparent covers admit daylight to the recessed reflectors.
+    renderables.setCastShadows(part("HeadlampLensCovers"), false);
     renderables.setCastShadows(part("RearLensCovers"), false);
 }
 

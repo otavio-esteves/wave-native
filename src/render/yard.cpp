@@ -72,6 +72,7 @@ struct Yard::Scene {
     filament::Scene* world{};
     Renderer* renderer{};
     ColorGrading* cabinGrade{};
+    ColorGrading* exteriorGrade{};
     View* view{};
     utils::Entity cameraEntity{}, sun{};
     Camera* camera{};
@@ -154,8 +155,13 @@ struct Yard::Scene {
         renderer = engine->createRenderer();
         cameraEntity = utils::EntityManager::get().create();
         camera = engine->createCamera(cameraEntity);
-        // Preserve detail on the dark dashboard while keeping the windshield
-        // highlights on the same daylight tone scale as the exterior view.
+        // Keep the lacquer's pigment visible as its white specular highlights
+        // approach display white. This LUT is generated once at startup.
+        const PBRNeutralToneMapper daylightMapper;
+        exteriorGrade = ColorGrading::Builder().toneMapper(&daylightMapper)
+            .whiteBalance(.065f, 0.f)
+            .curves(math::float3{.80f}, math::float3{.18f}, math::float3{1.f}).build(*engine);
+        // Lift the dark dashboard while retaining daylight detail through the windshield.
         cabinGrade = ColorGrading::Builder()
             .curves(math::float3{.76f}, math::float3{.18f}, math::float3{1.f}).build(*engine);
         view->setScene(world);
@@ -239,6 +245,7 @@ struct Yard::Scene {
         engine->flushAndWait();
         engine->destroy(view);
         engine->destroy(cabinGrade);
+        engine->destroy(exteriorGrade);
         mirror.reset();
         lights.reset();
         engine->destroy(world);
@@ -337,7 +344,7 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
     const float zoom = std::clamp(camera.zoom, .72f, 1.8f);
     // The driver's eye adapts to the darker cabin. Keep both views metered to
     // daylight so the road remains readable through the windshield.
-    s.camera->setExposure(camera.cockpit ? 8.5f : 13.f, 1.f / 125.f, 100.f);
+    s.camera->setExposure(camera.cockpit ? 8.5f : 12.f, 1.f / 125.f, 100.f);
     if (camera.cockpit) {
         // A shoulder check moves the eye towards the aisle to clear the headrest.
         const float shoulder = std::clamp((std::abs(camera.yaw) - 1.35f) / 1.2f, 0.f, 1.f);
@@ -360,7 +367,7 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
         s.camera->setProjection(chase.fov, aspect, .09, 330.);
     }
     s.view->setAmbientOcclusionOptions(camera.cockpit ? cabinOcclusion : exteriorOcclusion);
-    s.view->setColorGrading(camera.cockpit ? s.cabinGrade : nullptr);
+    s.view->setColorGrading(camera.cockpit ? s.cabinGrade : s.exteriorGrade);
     s.view->setVisibleLayers(0x06, camera.cockpit ? 0x02 : 0x04);
     const Viewport viewport{0, 0, static_cast<uint32_t>(pixelWidth), static_cast<uint32_t>(pixelHeight)};
     if (s.view->getViewport() != viewport) {
