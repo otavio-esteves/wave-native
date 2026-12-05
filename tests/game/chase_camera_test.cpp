@@ -28,6 +28,16 @@ int main() {
     check(!camera.cockpit && std::abs(start.eye.x) < 1e-6f && start.eye.z > 4.f &&
           std::abs(start.target.x) < 1e-6f && start.target.z < 0,
           "The default camera must start on the longitudinal centreline behind the car.");
+    // Project two points on the stationary Gol into the frame (0 = top).
+    const auto screen_y = [&](float height, float z) {
+        const float aim = std::atan2(start.target.y - start.eye.y, start.eye.z - start.target.z);
+        const float ray = std::atan2(height - start.eye.y, start.eye.z - z);
+        return .5f - .5f * std::tan(ray - aim) / std::tan(start.fov * pi / 360.f);
+    };
+    const float roof = screen_y(1.37f, .75f);
+    const float rearTyre = screen_y(0.f, 1.179f);
+    check(roof > .37f && roof < .49f && rearTyre > .75f && rearTyre < .90f,
+          "Leave road visible above the roof and ground below the rear tyres.");
     // Cross the -pi/pi seam in a continuous turn without swinging to the side.
     for (int i = 0; i <= 240; ++i) {
         set_heading(pose, i * .018f);

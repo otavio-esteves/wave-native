@@ -76,7 +76,7 @@ inline ChasePlacement chase_placement(const Pose& pose, const CameraView& camera
     // Look down the road when following. A side or front inspection faces the body.
     const float lead = (1.05f + .75f * speed) * std::max(0.f, std::cos(camera.yaw));
     const ChasePlacement::Point target{pose.x - std::sin(heading) * lead,
-                                       std::max(1.30f, pose.y + 1.30f),
+                                       std::max(.89f, pose.y + .89f),
                                        pose.z - std::cos(heading) * lead};
     return {eye, target, 45.f + 3.f * speed};
 }
