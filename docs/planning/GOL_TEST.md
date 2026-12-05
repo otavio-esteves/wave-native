@@ -6,7 +6,9 @@ Sessão de 04/12/2026 no pátio de 44 × 72 m. A prancha de estúdio orientou a 
 
 ## Reprodução
 
-Na raiz do projeto, com o preset Linux configurado, execute os comandos abaixo. A primeira vista é a do motorista. C alterna para a vista externa, o botão esquerdo do mouse gira a câmera e a roda do mouse aproxima a imagem.
+A revisão registrada neste relatório abria no banco do motorista. A versão atual abre atrás do Gol e usa C para entrar na cabine. [Teste de perseguição](PERSEGUICAO.md)
+
+Para executar o pátio a partir da raiz, com o preset Linux configurado, use os comandos abaixo.
 
 ```sh
 python3 tools/wave.py build

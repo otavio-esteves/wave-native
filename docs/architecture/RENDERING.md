@@ -1,6 +1,6 @@
 # Renderização e identidade visual
 
-O pátio roda no Linux x86-64 com SDL3, X11/XWayland e Filament Vulkan. A sessão oferece câmera de cabine, câmera externa e retrovisor central. As seções abaixo também descrevem o trabalho previsto para outros mapas, plataformas e ferramentas. [Teste do Gol no pátio](../planning/GOL_TEST.md)
+O pátio roda no Linux x86-64 com SDL3, X11/XWayland e Filament Vulkan. A perseguição é a vista inicial. A sessão também oferece cabine e retrovisor central. As seções abaixo também descrevem o trabalho previsto para outros mapas, plataformas e ferramentas. [Teste da câmera e do Gol no pátio](../planning/PERSEGUICAO.md)
 
 ## 1. Decisão e fronteira
 
@@ -30,7 +30,7 @@ O contrato de importação normaliza a frente de assets glTF de veículo convenc
 
 Não copiar componentes de matrizes e quaternions entre bibliotecas presumindo layout igual. Usar funções pequenas de conversão com convenções documentadas e verificar um conjunto simples de poses conhecidas.
 
-A câmera do cockpit nasce de um socket do veículo. Ajustes de altura, distância, FOV e amortecimento ficam em dados versionados. O atraso visual da câmera não altera a física. Câmeras de captura fixam pose e exposição; câmera de jogo pode ter conforto e resposta próprios. Primeiro implementar cockpit e câmera externa de diagnóstico; efeitos de tremor entram após a direção básica estar estável.
+A câmera do cockpit nasce de um socket do veículo. Ajustes de altura, distância, FOV e amortecimento ficam em dados versionados. O atraso visual da câmera não altera a física. Câmeras de captura fixam pose e exposição; câmera de jogo pode ter conforto e resposta próprios. A perseguição usa o rumo horizontal da carroceria como referência mesmo em ré. Em curva, o atraso angular é limitado. Largar o arrasto do mouse devolve a câmera à traseira. O afastamento leva em conta as muretas do pátio.
 
 ## 4. Backends, versão e prova de integração
 

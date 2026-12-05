@@ -16,9 +16,15 @@ O novo runtime precisa permitir que uma IA altere um comportamento, reproduza um
 | Resposta consistente | Input desacoplado do FPS e frametime controlado | Comparação em diferentes taxas de apresentação |
 | Desenvolvimento observável | CLI, logs, replay, telemetria e erros úteis | Uma IA consegue reproduzir um defeito a partir do relatório |
 
+## Referências de direção e apresentação
+
+Need for Speed Most Wanted (2012) e Forza Horizon 6 orientam o enquadramento de perseguição do Wave. A vista inicial fica atrás do carro, com a traseira centralizada e espaço suficiente para ler a próxima curva. Durante uma derrapagem, um pequeno atraso angular mostra a mudança de rumo. O jogador pode olhar para o lado e soltar o comando para recuperar a vista de condução. [Gameplay de Most Wanted, Criterion](https://www.youtube.com/watch?v=m24BQwYLcng) · [Gameplay de Forza Horizon 6](https://forza.net/media)
+
+Assetto Corsa é referência para avaliar o carro como veículo real. No Gol, isso exige proporções reconhecíveis, rodas assentadas, reflexos que descrevam as superfícies da chapa e uma posição de motorista compatível com o painel e a pista. As referências locais em `docs/references/primary` orientam a reprodução deste modelo. [Assetto Corsa, Kunos](https://assettocorsa.gg/assetto-corsa/)
+
 ## Alvo inicial
 
-- Linux x86-64 e Windows x86-64.
+- Primeiro Linux x86-64. Windows x86-64 e Android são os próximos destinos. [Decisão de plataformas](../adr/0006-linux-yard.md)
 - Linux X11/XWayland como primeira integração de janela; Wayland nativo recebe validação própria.
 - Teclado, mouse e gamepad; remapeamento lógico, deadzones e sensibilidade persistentes.
 - Um veículo controlado pelo jogador e um mapa pequeno carregado integralmente.
@@ -36,7 +42,7 @@ Valores numéricos dos exemplos JSON são **dados sintéticos para desenvolvimen
 
 ## Fora do primeiro ciclo
 
-Multiplayer, tráfego complexo, pedestres, mundo aberto, deformação estrutural, combustível/desgaste completo, clima dinâmico, ciclo de dia/noite, suporte a consoles/mobile/web, editor de cenas, marketplace de plugins e engine reutilizável. O backlog poderá incorporar um desses itens quando houver objetivo do produto e custo demonstráveis; não criá-los preventivamente.
+Multiplayer, tráfego complexo, pedestres, mundo aberto, deformação estrutural, combustível/desgaste completo, clima dinâmico, ciclo de dia/noite, suporte a consoles, iOS e web, editor de cenas, marketplace de plugins e engine reutilizável. O backlog poderá incorporar um desses itens quando houver objetivo do produto e custo demonstráveis; não criá-los preventivamente.
 
 ## Critério para ser melhor que a implementação anterior
 

@@ -6,7 +6,7 @@ O Wave Native será a nova implementação do Wave, independente de uma engine d
 
 ## Estado deste repositório
 
-A primeira sessão jogável contém o **Gol 1000 do Wave** e um pátio de manobras de 44 × 72 m. A apresentação usa Filament e SDL3. O carro tem tração dianteira, quatro rodas com suspensão e colisão com o piso e as muretas em Jolt. A sessão começa no banco do motorista, com volante e velocímetro animados e vista traseira no espelho central. A câmera externa permite examinar a carroceria e acompanhar uma derrapagem. [Capturas e teste de condução no Linux](docs/planning/GOL_TEST.md)
+A sessão jogável contém o **Gol 1000 do Wave** e um pátio de manobras de 44 × 72 m. A sessão começa atrás do Gol. A câmera acompanha o rumo do carro e conserva a pista à vista durante a curva. C leva ao banco do motorista, com volante, velocímetro e retrovisor central funcionais. A apresentação usa Filament e SDL3, e a física de tração dianteira, suspensão e colisão usa Jolt. [Capturas e teste de condução no Linux](docs/planning/PERSEGUICAO.md)
 
 ## Dirigir no Linux
 
@@ -23,7 +23,8 @@ python3 tools/wave.py play
 | Esterçar | A/D ou ←/→ |
 | Puxar o freio de mão traseiro | Segurar espaço |
 | Alternar entre cabine e câmera externa | C |
-| Olhar dentro da cabine ou girar ao redor do Gol | Arrastar com o botão esquerdo |
+| Inspecionar o Gol na vista externa | Segurar o botão esquerdo e arrastar. Soltar para voltar à perseguição |
+| Olhar dentro da cabine | Arrastar com o botão esquerdo |
 | Aproximar ou afastar a visão | Roda do mouse |
 | Reposicionar o Gol e centralizar a câmera | R |
 | Sair | Esc |
@@ -37,7 +38,7 @@ O preset gráfico usa Linux x86-64, Clang 18, CMake ≥ 3.28, Ninja, Python 3.12
 ```sh
 python3 tools/wave.py configure
 python3 tools/wave.py build
-python3 tools/wave.py test --suite sim
+python3 tools/wave.py test
 python3 tools/wave.py play
 ```
 
