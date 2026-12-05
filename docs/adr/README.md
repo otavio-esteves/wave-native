@@ -10,5 +10,6 @@ Um ADR registra contexto, decisão, consequências e o que pode justificá-la mu
 | [0004](0004-data-and-tooling.md) | Dados versionados, CLI e evidências | Aceita para implementação |
 | [0005](0005-user-interface.md) | RmlUi condicionado a adapter; ImGui para debug | Aceita como candidato M2 |
 | [0006](0006-linux-yard.md) | Gol e pátio no Linux, SDK gráfico e portabilidade | Em uso na primeira fatia |
+| [0007](0007-ground-visibility.md) | Visibilidade do céu sob o Gol no piso plano | Implementada no pátio |
 
 “Aceita” indica a direção do projeto, não integração já comprovada. O [estado](../planning/STATE.md) e os relatórios dizem o que foi verificado. Alterar a decisão vigente exige atualizar/superseder o ADR e os contratos afetados, com motivo e evidência. Use o [template](../templates/ADR.md).

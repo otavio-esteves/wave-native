@@ -7,6 +7,7 @@
 #include <filament/Engine.h>
 #include <filament/IndirectLight.h>
 #include <filament/LightManager.h>
+#include <filament/MaterialInstance.h>
 #include <filament/RenderableManager.h>
 #include <filament/Renderer.h>
 #include <filament/Scene.h>
@@ -16,6 +17,7 @@
 #include <filament/Viewport.h>
 #include <gltfio/AssetLoader.h>
 #include <gltfio/FilamentAsset.h>
+#include <gltfio/FilamentInstance.h>
 #include <gltfio/MaterialProvider.h>
 #include <gltfio/ResourceLoader.h>
 #include <gltfio/TextureProvider.h>
@@ -32,6 +34,7 @@
 #include <fstream>
 #include <memory>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 namespace wave {
@@ -77,6 +80,8 @@ struct Yard::Scene {
     gltfio::FilamentAsset* car{};
     gltfio::FilamentAsset* yard{};
     std::unique_ptr<RearMirror> mirror;
+    // Borrowed from yard. These are the three horizontal surfaces the car can cross.
+    std::vector<MaterialInstance*> pavement;
     struct Wheel {
         TransformManager::Instance pivot;
         math::float3 center;
@@ -140,6 +145,14 @@ struct Yard::Scene {
         textureDecoder.reset(gltfio::createStbProvider(engine));
         loadModel(yard, dir / "yard.glb");
         loadModel(car, dir / "gol.glb");
+        auto* yardInstance = yard->getInstance();
+        for (size_t i = 0; i < yardInstance->getMaterialInstanceCount(); ++i) {
+            auto* material = yardInstance->getMaterialInstances()[i];
+            const std::string_view name = material->getName();
+            if (name == "asphalt" || name == "paint" || name == "amber")
+                pavement.push_back(material);
+        }
+        if (pavement.size() != 3) throw std::runtime_error("Materiais de piso ausentes em yard.glb");
 
         auto& transforms = engine->getTransformManager();
         const auto requireNode = [this](const char* name) {
@@ -248,6 +261,21 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
     auto& transforms = s.engine->getTransformManager();
     transforms.setTransform(transforms.getInstance(s.car->getRoot()),
         math::mat4f::translation(position) * math::mat4f(orientation));
+
+    // Project the precomputed hemispherical visibility into the vehicle's XZ
+    // frame. Filament's glTF material multiplies the UV row by this matrix.
+    const float heading = chassis_heading(pose);
+    const float c = std::cos(heading), h = std::sin(heading);
+    const float u = .5f - (c * pose.x - h * pose.z) / 6.f;
+    const float v = .5f - (h * pose.x + c * pose.z) / 8.f;
+    const math::mat3f projection(c/6.f, -h/6.f, u, h/8.f, c/8.f, v, 0.f, 0.f, 1.f);
+    const auto up = orientation * math::float3{0,1,0};
+    const float proximity = std::clamp(1.f - std::max(0.f, pose.y - .04f) / .38f, 0.f, 1.f)
+                          * std::clamp((up.y - .7f) / .28f, 0.f, 1.f);
+    for (auto* material : s.pavement) {
+        material->setParameter("occlusionUvMatrix", projection);
+        material->setParameter("aoStrength", proximity);
+    }
 
     for (size_t i = 0; i < s.wheels.size(); ++i) {
         const auto& wheel = s.wheels[i];

@@ -14,6 +14,7 @@ colors = {
     "asphalt": (0.36, 0.36, 0.36),
     "paint": (0.62, 0.64, 0.60),
     "amber": (0.94, 0.51, 0.034),
+    "reflector": (0.94, 0.51, 0.034),
     "concrete": (0.83, 0.81, 0.79),
     "rubber": (0.035, 0.045, 0.047),
     "steel": (0.23, 0.26, 0.26),
@@ -76,9 +77,9 @@ for sign in (-1, 1):
     box("concrete", sign * 22.25, 0.5, 0, 0.5, 1, 73)
     box("concrete", 0, 0.5, sign * 36.25, 44, 1, 0.5)
     for z in range(-34, 36, 4):
-        box("amber", sign * 22.003, 0.78, z, 0.014, 0.115, 0.72)
+        box("reflector", sign * 22.003, 0.78, z, 0.014, 0.115, 0.72)
     for x in range(-20, 22, 4):
-        box("amber", x, 0.78, sign * 36.003, 0.72, 0.115, 0.014)
+        box("reflector", x, 0.78, sign * 36.003, 0.72, 0.115, 0.014)
     paint(sign * 20.4, 0, 0.22, 68, "amber")
     paint(0, sign * 34, 40.8, 0.22, "amber")
 
@@ -162,10 +163,13 @@ def accessor(rows, position=False):
 images, textures = [], []
 
 
-def texture(filename):
+def texture(filename, clamp=False):
     image_index = len(images)
-    images.append({"bufferView": view((SURFACES / filename).read_bytes()), "mimeType": "image/jpeg"})
+    mime = "image/png" if filename.endswith(".png") else "image/jpeg"
+    images.append({"bufferView": view((SURFACES / filename).read_bytes()), "mimeType": mime})
     textures.append({"source": image_index})
+    if clamp:
+        textures[-1]["sampler"] = 0
     return {"index": len(textures) - 1}
 
 
@@ -190,6 +194,7 @@ def surface_mapping(verts, normals, scale):
 
 materials, primitives = [], []
 surface_textures = {}
+visibility = texture("gol_ground_visibility.png", clamp=True)
 for name, color in colors.items():
     pbr = {"baseColorFactor": [*color, 1], "metallicFactor": 0, "roughnessFactor": 0.86}
     verts, normals = zip(*faces[name])
@@ -212,13 +217,21 @@ for name, color in colors.items():
         material["occlusionTexture"] = arm
         pbr["roughnessFactor"] = 1
         pbr["metallicRoughnessTexture"] = arm
-    elif name in ("paint", "amber"):
+    elif name in ("paint", "amber", "reflector"):
         # Paint sits on the same aggregate, with the road normal and roughness
         # continuing across the edge of each stripe.
         attrs.update(surface_mapping(verts, normals, 4.04))
         _, grain, arm = surface_textures["asphalt"]
         material["normalTexture"] = {**grain, "scale": 0.4}
         pbr["metallicRoughnessTexture"] = arm
+    if name in ("asphalt", "paint", "amber"):
+        # The second coordinate set is the fixed yard plane in metres. At
+        # runtime only its occlusion transform follows the car.
+        attrs["TEXCOORD_1"] = accessor([(x, z) for x, _, z in verts])
+        material["occlusionTexture"] = {
+            **visibility, "texCoord": 1, "extensions": {"KHR_texture_transform": {
+                "scale": [1 / 6, 1 / 8], "offset": [0.5, 0.5]}}
+        }
     primitives.append({"attributes": attrs, "material": len(materials)})
     materials.append(material)
 
@@ -230,6 +243,8 @@ doc = {
     "meshes": [{"primitives": primitives}],
     "materials": materials,
     "textures": textures,
+    "samplers": [{"wrapS": 33071, "wrapT": 33071}],
+    "extensionsUsed": ["KHR_texture_transform"],
     "images": images,
     "buffers": [{"byteLength": len(blob)}],
     "bufferViews": views,

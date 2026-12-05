@@ -32,7 +32,7 @@ foreach(surface asphalt concrete)
 endforeach()
 add_custom_command(OUTPUT "${asset_dir}/yard.glb"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/make_yard.py" "${asset_dir}"
-    DEPENDS make_yard.py ${yard_textures} VERBATIM)
+    DEPENDS make_yard.py ${yard_textures} "${yard_sources}/gol_ground_visibility.png" VERBATIM)
 add_custom_command(OUTPUT ${daylight_assets}
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${daylight_dir}"
     COMMAND "${WAVE_FILAMENT_SDK}/bin/cmgen" -q --size=256 --ibl-samples=256
