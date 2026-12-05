@@ -98,6 +98,25 @@ struct Yard::Scene {
     Texture* reflections{};
     Skybox* sky{};
     IndirectLight* light{};
+    bool highQualityRequested{};
+
+    void configureSampling() {
+        const auto viewport = view->getViewport();
+        // Sample the whole material, including subpixel highlights and alpha,
+        // at 1.5x per axis in Balanced or 2x in High. Bound the target at 4K.
+        const auto longSide = std::max(viewport.width, viewport.height);
+        const auto shortSide = std::min(viewport.width, viewport.height);
+        const float scale = std::min({highQualityRequested ? 2.f : 1.5f,
+                3840.f / std::max(1u, longSide), 2160.f / std::max(1u, shortSide)});
+        view->setDynamicResolutionOptions({
+            .minScale = math::float2(scale), .maxScale = math::float2(scale),
+            .sharpness = 0.f, .enabled = scale > 1.f,
+            .homogeneousScaling = true
+        });
+        // Filament disables render scaling when the backend lacks timing support.
+        const bool supersampled = view->getDynamicResolutionOptions().enabled;
+        view->setMultiSampleAntiAliasingOptions({.enabled = !supersampled, .sampleCount = 4});
+    }
 
     void loadModel(gltfio::FilamentAsset*& result, const fs::path& path) {
         auto bytes = readAsset(path);
@@ -141,7 +160,9 @@ struct Yard::Scene {
             .curves(math::float3{.76f}, math::float3{.18f}, math::float3{1.f}).build(*engine);
         view->setScene(world);
         view->setCamera(camera);
-        view->setMultiSampleAntiAliasingOptions({.enabled = true, .sampleCount = 4});
+        // Preserve fine type and lens detail after spatial resolve.
+        view->setAntiAliasing(AntiAliasing::NONE);
+        configureSampling();
         materials = gltfio::createUbershaderProvider(engine, UBERARCHIVE_DEFAULT_DATA, UBERARCHIVE_DEFAULT_SIZE);
         loader = gltfio::AssetLoader::create({engine, materials});
         textureDecoder.reset(gltfio::createStbProvider(engine));
@@ -257,6 +278,15 @@ Yard::Yard(void* nativeWindow, const char* assetDirectory) {
 
 Yard::~Yard() { delete scene_; }
 
+void Yard::setHighQuality(bool enabled) {
+    scene_->highQualityRequested = enabled;
+    scene_->configureSampling();
+}
+
+bool Yard::highQuality() const {
+    return scene_->highQualityRequested && scene_->view->getDynamicResolutionOptions().enabled;
+}
+
 void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraView& camera) {
     if (pixelWidth < 1 || pixelHeight < 1) return;
     auto& s = *scene_;
@@ -332,7 +362,11 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
     s.view->setAmbientOcclusionOptions(camera.cockpit ? cabinOcclusion : exteriorOcclusion);
     s.view->setColorGrading(camera.cockpit ? s.cabinGrade : nullptr);
     s.view->setVisibleLayers(0x06, camera.cockpit ? 0x02 : 0x04);
-    s.view->setViewport({0,0,static_cast<uint32_t>(pixelWidth),static_cast<uint32_t>(pixelHeight)});
+    const Viewport viewport{0, 0, static_cast<uint32_t>(pixelWidth), static_cast<uint32_t>(pixelHeight)};
+    if (s.view->getViewport() != viewport) {
+        s.view->setViewport(viewport);
+        s.configureSampling();
+    }
     if (s.renderer->beginFrame(s.surface)) {
         if (camera.cockpit) s.mirror->update(*s.camera, *s.renderer);
         s.renderer->render(s.view);

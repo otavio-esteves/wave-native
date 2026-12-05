@@ -24,6 +24,7 @@ python3 tools/wave.py play
 | Puxar o freio de mão traseiro | Segurar espaço |
 | Alternar entre cabine e câmera externa | C |
 | Alternar entre tela cheia e janela | F11 |
+| Alternar a suavização dos contornos entre padrão e alta | F8 |
 | Inspecionar o Gol na vista externa | Segurar o botão esquerdo e arrastar. Soltar para voltar à perseguição |
 | Olhar dentro da cabine | Arrastar com o botão esquerdo |
 | Aproximar ou afastar a visão | Roda do mouse |
