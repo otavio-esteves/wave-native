@@ -6,7 +6,7 @@
   "generator": {
     "name": "Wave · Godot GLTFDocument",
     "version": "4.7.2.stable.official.ed1daf0bf",
-    "recipe_sha256": "2942c300e1bd743b781827c2ca21cf85d6c4b517db0967cf939e23184da3e1df"
+    "recipe_sha256": "fc6c747401c39111ddcce4bb10cf5893ee8b06cff6632772e350885d01cd91a5"
   },
   "assets": [
     {
@@ -14,8 +14,8 @@
       "kind": "model",
       "source_uri": "https://github.com/otavio-esteves/Wave/tree/d8374de68c2f42a1da254d03858b81a301c85aa9/assets/models/hatch_1000",
       "cooked_path": "gol.glb",
-      "sha256": "23642a6a6e8f5a261c47ab6a644d596cb70ec11a17c6fac3dfa38e738aec79a7",
-      "size_bytes": 25446176,
+      "sha256": "e55994fcf3108934c24bbb8dba62159b92e9de5cd7670bac2da0b79652e4550f",
+      "size_bytes": 26706376,
       "dependency_ids": [],
       "license_expression": "NOASSERTION",
       "provenance_note": "Arte do Gol 1000 no commit de origem, com malhas, atlas e tecido da revisão local de 04/12/2026 arquivados aqui. Impressos e conversão PBR do Wave Native. Inventário em inputs.sha256, receita e licença de distribuição pendente em README.md."

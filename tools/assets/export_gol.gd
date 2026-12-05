@@ -2,6 +2,7 @@ extends SceneTree
 ## Offline conversion of the three Wave meshes listed in assets/gol/README.md.
 ## Run in a temporary Godot project containing the pinned legacy resources.
 
+const Coachwork = preload("gol_coachwork.gd")
 const Paint = preload("gol_paint.gd")
 const Trim = preload("gol_trim.gd")
 const Handwheel = preload("gol_handwheel.gd")
@@ -143,14 +144,16 @@ func convert_mesh(filename: String) -> ArrayMesh:
 				# Center the molded rear VW medallion on the hatch pressing.
 				var p := positions[j]
 				if p.distance_to(Vector3(-0.605, 0.402, 1.81)) < 0.049:
-					positions[j] += Vector3(0.605, 0, 0.004)
+					positions[j] += Vector3(0.605, 0, 0.016)
 			colors[j] = linear
-		if filename == "body_street.res" and label == "lens":
+		if filename == "body_street.res" and label in ["lens","dark"]:
 			var keep := PackedInt32Array()
 			var original_indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			for k in range(0, original_indices.size(), 3):
 				var p := positions[original_indices[k]]
-				if p.x > 0.50 and p.x < 0.67 and p.y > 0.35 and p.y < 0.45 and p.z > 1.76:
+				if label == "dark" and Coachwork.remove_accessory(p):
+					continue
+				if label == "lens" and p.x > 0.50 and p.x < 0.67 and p.y > 0.35 and p.y < 0.45 and p.z > 1.76:
 					continue
 				keep.append_array(original_indices.slice(k,k+3))
 			arrays[Mesh.ARRAY_INDEX] = keep
@@ -163,8 +166,14 @@ func convert_mesh(filename: String) -> ArrayMesh:
 			arrays[attribute] = null
 		if filename == "wheel_street.res" and label == "steel":
 			arrays = Wheel.stamped_disc(arrays)
+		if filename == "body_street.res" and label == "bumper":
+			arrays = Coachwork.bumper_uvs(arrays)
+			primary_uv = true
 		var finished := surface_material(material, primary_uv, baked_cabin)
+		if label == "bumper":
+			finished.normal_scale = .22
 		if label == "paint":
+			arrays = Coachwork.press_tail(arrays)
 			Paint.bake(arrays, finished)
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		result.surface_set_material(i, finished)
@@ -207,6 +216,8 @@ func mount_body(car: Node3D, model: ArrayMesh) -> MeshInstance3D:
 	for i in model.get_surface_count():
 		var mat := model.surface_get_material(i)
 		var data := model.surface_get_arrays(i)
+		if Lenses.mount_rear(chassis, shell, mat, data):
+			continue
 		if mat.resource_name != "Hatch1000_glass":
 			shell.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 			shell.surface_set_material(shell.get_surface_count()-1, mat)
@@ -309,17 +320,39 @@ func add_cluster(car: Node3D) -> void:
 	add_part(panel, "Spindle", hub, pivot.position + Vector3.BACK * 0.0015).rotation.x = PI / 2
 
 func hatch_badge(body: Node3D, name: String, texture: String, size: Vector2, position: Vector3) -> void:
-	var carrier := QuadMesh.new()
-	carrier.size = size
+	var carrier := SurfaceTool.new()
+	carrier.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var silver := StandardMaterial3D.new()
 	silver.resource_name = name + " metal"
 	silver.albedo_texture = color_texture(art_dir.path_join(texture), 600)
+	if name == "RearScript":
+		var imprint := silver.albedo_texture.get_image()
+		for y in imprint.get_height():
+			for x in imprint.get_width():
+				var c := imprint.get_pixel(x,y)
+				c.a *= smoothstep(.14,.34,c.r)
+				imprint.set_pixel(x,y,c)
+		silver.albedo_texture = ImageTexture.create_from_image(imprint)
+
 	silver.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	silver.roughness = 0.40
 	silver.metallic = 0.30
-	carrier.material = silver
-	var badge := add_part(body, name, carrier, position)
-	badge.rotation.x = -0.32
+	for col in 18:
+		for corner: Vector2 in [Vector2(0,0),Vector2(1,1),Vector2(1,0),Vector2(0,0),Vector2(0,1),Vector2(1,1)]:
+			var u := (col+corner.x)/18.0
+			var v := corner.y
+			var x := position.x+(u-.5)*size.x
+			var y := position.y+(v-.5)*size.y
+			var point := Coachwork.hatch_skin(x,y)
+			var across := Coachwork.hatch_skin(x+.001,y)-Coachwork.hatch_skin(x-.001,y)
+			var up := Coachwork.hatch_skin(x,y+.001)-Coachwork.hatch_skin(x,y-.001)
+			var normal := across.cross(up).normalized()
+			carrier.set_uv(Vector2(u,1.0-v))
+			carrier.set_normal(normal)
+			carrier.add_vertex(point+normal*.0023)
+	carrier.set_material(silver)
+	carrier.index()
+	add_part(body,name,carrier.commit(),Vector3.ZERO)
 
 func heater_depth(glass: PackedVector3Array, x: float, y: float) -> float:
 	for i in range(0, glass.size(), 3):
@@ -387,12 +420,14 @@ func _initialize() -> void:
 	var chassis := mount_body(car, body)
 	add_cluster(car)
 	add_mirror_anchor(car)
-	hatch_badge(chassis, "RearScript", "hatch_script.png", Vector2(.227,.028), Vector3(-.52,.399,1.808))
+	hatch_badge(chassis, "RearScript", "hatch_script.png", Vector2(.260,.034), Vector3(-.52,.399,1.808))
 	hatch_badge(chassis, "RearGol1000", "model_1000.png", Vector2(.157,.061), Vector3(.566,.398,1.808))
 	Trim.add_window_beads(chassis,body)
-	Trim.add_pressings(chassis)
 	Trim.add_side_mirrors(chassis)
+	Trim.add_bumper_tread(chassis)
+	Trim.add_back_wiper(chassis)
 	add_heater(chassis, body)
+	Coachwork.shape_chassis(chassis)
 	if failed:
 		car.free()
 		quit(1)

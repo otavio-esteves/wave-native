@@ -1,5 +1,6 @@
 #include "render/yard.hpp"
 #include "render/rear_mirror.hpp"
+#include "render/vehicle_lights.hpp"
 #include "core/drive_types.hpp"
 
 #include <filament/Camera.h>
@@ -80,6 +81,7 @@ struct Yard::Scene {
     gltfio::FilamentAsset* car{};
     gltfio::FilamentAsset* yard{};
     std::unique_ptr<RearMirror> mirror;
+    std::unique_ptr<VehicleLights> lights;
     // Borrowed from yard. These are the three horizontal surfaces the car can cross.
     std::vector<MaterialInstance*> pavement;
     struct Wheel {
@@ -145,6 +147,7 @@ struct Yard::Scene {
         textureDecoder.reset(gltfio::createStbProvider(engine));
         loadModel(yard, dir / "yard.glb");
         loadModel(car, dir / "gol.glb");
+        lights = std::make_unique<VehicleLights>(*engine, *car);
         auto* yardInstance = yard->getInstance();
         for (size_t i = 0; i < yardInstance->getMaterialInstanceCount(); ++i) {
             auto* material = yardInstance->getMaterialInstances()[i];
@@ -193,7 +196,7 @@ struct Yard::Scene {
         const auto sunDirection = parkRotation * math::float3{.422f,-.706f,-.574f};
         light = IndirectLight::Builder().rotation(math::mat3f(parkRotation))
                     .reflections(reflections).irradiance(3, sh)
-                    .intensity(37500.f).build(*engine);
+                    .intensity(49500.f).build(*engine);
         sky = Skybox::Builder().environment(skyTexture).showSun(false).build(*engine);
         world->setIndirectLight(light);
         world->setSkybox(sky);
@@ -205,7 +208,7 @@ struct Yard::Scene {
         shadows.cascadeSplitPositions[0] = .16f;
         shadows.stable = true;
         LightManager::Builder(LightManager::Type::SUN)
-            .direction(sunDirection).color({1.f,.94f,.82f}).intensity(90000.f)
+            .direction(sunDirection).color({1.f,.982f,.918f}).intensity(90000.f)
             .castShadows(true).shadowOptions(shadows).build(*engine, sun);
         world->addEntity(sun);
     }
@@ -216,6 +219,7 @@ struct Yard::Scene {
         engine->destroy(view);
         engine->destroy(cabinGrade);
         mirror.reset();
+        lights.reset();
         engine->destroy(world);
         if (loader) {
             if (car) loader->destroyAsset(car);
@@ -256,6 +260,7 @@ Yard::~Yard() { delete scene_; }
 void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraView& camera) {
     if (pixelWidth < 1 || pixelHeight < 1) return;
     auto& s = *scene_;
+    s.lights->update(pose.brakeLights, pose.reverseLights);
     const math::quatf orientation{pose.qw, pose.qx, pose.qy, pose.qz};
     const math::float3 position{pose.x, pose.y, pose.z};
     auto& transforms = s.engine->getTransformManager();
@@ -302,7 +307,7 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
     const float zoom = std::clamp(camera.zoom, .72f, 1.8f);
     // The driver's eye adapts to the darker cabin. Keep both views metered to
     // daylight so the road remains readable through the windshield.
-    s.camera->setExposure(camera.cockpit ? 8.5f : 14.f, 1.f / 125.f, 100.f);
+    s.camera->setExposure(camera.cockpit ? 8.5f : 13.f, 1.f / 125.f, 100.f);
     if (camera.cockpit) {
         // A shoulder check moves the eye towards the aisle to clear the headrest.
         const float shoulder = std::clamp((std::abs(camera.yaw) - 1.35f) / 1.2f, 0.f, 1.f);

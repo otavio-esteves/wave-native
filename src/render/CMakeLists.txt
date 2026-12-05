@@ -50,7 +50,7 @@ add_custom_command(OUTPUT "${mirror_package}"
     DEPENDS rear_mirror.mat "${WAVE_FILAMENT_SDK}/bin/matc" VERBATIM)
 add_custom_target(wave_mirror_material DEPENDS "${mirror_package}")
 
-add_library(wave_render STATIC yard.cpp rear_mirror.cpp)
+add_library(wave_render STATIC yard.cpp rear_mirror.cpp vehicle_lights.cpp)
 add_dependencies(wave_render wave_mirror_material)
 add_dependencies(wave_render wave_yard_assets)
 target_include_directories(wave_render PUBLIC "${PROJECT_SOURCE_DIR}/src")

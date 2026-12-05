@@ -101,23 +101,6 @@ static func add_window_beads(body: Node3D, model: ArrayMesh) -> void:
 		edge_bead(st,path,normal,.011,.0055)
 	attach(body,"WindowLockStrips",st,finish("EPDM rubber",Color("242320"),.64))
 
-static func add_pressings(body: Node3D) -> void:
-	var folds := SurfaceTool.new()
-	var brightwork := SurfaceTool.new()
-	folds.begin(Mesh.PRIMITIVE_TRIANGLES)
-	brightwork.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for side: float in [-1.0,1.0]:
-		var edge := PackedVector3Array()
-		for p: Vector3 in [Vector3(.577,.911,.850),Vector3(.587,.905,.865),Vector3(.605,.849,.987),Vector3(.710,.516,1.685),Vector3(.718,.476,1.764),Vector3(.721,.462,1.779),Vector3(.731,.409,1.798),Vector3(.734,.356,1.813),Vector3(.727,.318,1.824),Vector3(.710,.308,1.830)]:
-			edge.append(p*Vector3(side,1,1))
-		edge_bead(folds,edge,Vector3(0,.42,.91),.005,.003)
-		# Folded paint on the liftgate creates a roll of light beside the gap.
-		for k in edge.size():
-			edge[k] += Vector3(-side*.007,.001,0)
-		edge_bead(brightwork,edge,Vector3(0,.44,.90),.0055,.0038)
-	attach(body,"GuttersAndHatchSeams",folds,finish("Pressed seam",Color("332423"),.57))
-	attach(body,"LiftgateReturns",brightwork,finish("Painted hatch lip",Color("9b2923"),.32,.05))
-
 static func add_side_mirrors(body: Node3D) -> void:
 	var silver := finish("Mirror silver",Color("e8ebe8"),.055,.99)
 	for side: float in [-1.0,1.0]:
@@ -141,3 +124,54 @@ static func add_side_mirrors(body: Node3D) -> void:
 				st.set_normal((axis+Vector3(local.x*1.5,local.y*1.6,0)).normalized())
 				st.add_vertex(p)
 		attach(body,"LeftMirror" if side < 0 else "RightMirror",st,silver)
+
+static func add_bumper_tread(body: Node3D) -> void:
+	var ribs := SurfaceTool.new()
+	ribs.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for depth: float in [1.818,1.835]:
+		var rail := PackedVector3Array()
+		for k in 49:
+			var x := lerpf(-.681,.681,k/48.0)
+			var corner := .017*pow(absf(x)/.681,2.3)
+			var height := .046 + .0017*(1.0-pow(absf(x)/.681,5))
+			rail.append(Vector3(x,height,depth-corner))
+		edge_bead(ribs,rail,Vector3.UP,.0027,.0016)
+	attach(body,"StepRibs",ribs,finish("Bumper tread",Color("474640"),.61))
+
+static func on_backlight(x: float, t: float, height: float) -> Vector3:
+	var edge := Vector3(.742,.470,1.772).lerp(Vector3(.597,.907,.852),t)
+	var crown := .012*(1.0-pow(x/edge.x,2))
+	return Vector3(x,edge.y,edge.z)+Vector3(0,.903,.429)*(height+crown)
+
+static func add_back_wiper(body: Node3D) -> void:
+	var arm := SurfaceTool.new()
+	var blade := SurfaceTool.new()
+	arm.begin(Mesh.PRIMITIVE_TRIANGLES)
+	blade.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var normal := Vector3(0,.903,.429)
+	var root := on_backlight(-.182,.102,.014)
+	var radial := Vector3(0,.429,-.903)
+	for k in 20:
+		var a := TAU*k/20
+		var b := TAU*(k+1)/20
+		var dir_a := Vector3.RIGHT*cos(a)+radial*sin(a)
+		var dir_b := Vector3.RIGHT*cos(b)+radial*sin(b)
+		quad(arm,root+dir_a*.021,root+dir_b*.021,root+normal*.016+dir_b*.015,root+normal*.016+dir_a*.015,dir_a+dir_b)
+		for point: Vector3 in [root+dir_a*.014+normal*.016,root+normal*.017,root+dir_b*.014+normal*.016]:
+			arm.set_normal(normal)
+			arm.add_vertex(point)
+	var hinge := on_backlight(.166,.234,.040)
+	edge_bead(arm,PackedVector3Array([root+normal*.014,on_backlight(-.151,.119,.034),
+		on_backlight(-.124,.143,.031),on_backlight(.058,.216,.031),hinge]),normal,.009,.0037)
+	var lower := on_backlight(-.029,.187,.008)
+	var upper := on_backlight(.442,.279,.008)
+	var rail := PackedVector3Array()
+	for k in 21:
+		var t := k/20.0
+		rail.append(on_backlight(lerpf(-.029,.442,t),lerpf(.187,.279,t),.004+.002*sin(PI*t)))
+	edge_bead(blade,rail,normal,.0057,.0030)
+	edge_bead(arm,PackedVector3Array([lower,lower.lerp(upper,.12)+normal*.010,
+		lower.lerp(upper,.29)+normal*.014,hinge,lower.lerp(upper,.67)+normal*.016,
+		lower.lerp(upper,.87)+normal*.010,upper]),normal,.0041,.0029)
+	attach(body,"WiperLinkage",arm,finish("Black satin wiper arm",Color("282b2a"),.59,.07))
+	attach(body,"WiperBlade",blade,finish("Wiper blade rubber",Color("242423"),.68))

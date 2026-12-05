@@ -1,6 +1,8 @@
 # Luz e superfícies do pátio
 
-A sonda fotográfica ilumina a pintura, os vidros e a cabine e também fornece o horizonte. O cubemap visual de 1024 px por face e o mapa especular pré-filtrado de 256 px são gerados com o cmgen do SDK Filament do projeto. O Sol direcional usa a posição do disco solar na sonda. O mapa para luz indireta usa o céu ao redor para preencher o disco e mantém a vegetação refletida nas superfícies. A [receita offline](prepare_probe.py) reproduz esse derivado de 1024 × 512 com NumPy e OpenCV. O original fornece a imagem visível do céu.
+O céu e as árvores vêm do panorama HDR *Park Parking*. Para a iluminação indireta, a receita lança raios a partir do centro do pátio, a 0,90 m do chão. Os raios que atingem o piso de 44 × 72 m ou as muretas de 1 m amostram as texturas de asfalto e concreto usadas no jogo, com a mesma escala e cor. As direções livres preservam as copas das árvores e o céu fotografado. A sonda é fixa e os reflexos acompanham a orientação da carroceria. [Receita da sonda](prepare_probe.py)
+
+A receita integra a radiância do disco solar e da sua vizinhança no HDR antes de preencher o disco com o céu adjacente. Com essa medição e a luz do céu, calcula a luz que o piso e cada face das muretas devolvem ao Gol. No runtime, o Sol direcional cuida das altas luzes e das sombras. O cmgen do SDK Filament gera o mapa especular de 256 px por face e os coeficientes de irradiância a partir do panorama derivado de 1024 × 512. O céu visível usa a fotografia original a 1024 px por face.
 
 | Fonte | Autor | Arquivos de entrada |
 | --- | --- | --- |
@@ -10,7 +12,7 @@ A sonda fotográfica ilumina a pintura, os vidros e a cabine e também fornece o
 
 Os arquivos acima são cópias dos downloads da Poly Haven. Os nomes locais identificam o uso no pátio. As texturas de asfalto cobrem 4,04 m e as de concreto cobrem 1,59 m por repetição. A geometria dirigível e as marcações continuam na receita do Wave. [Licença CC0 dos assets](https://polyhaven.com/license)
 
-A regeneração local com NumPy 2.5.5 e OpenCV 5.1.0 reproduziu os mesmos bytes de `park_parking_indirect.hdr`. O build do jogo consome esse arquivo pronto.
+Para regenerar `park_parking_indirect.hdr`, execute `python3 assets/yard/prepare_probe.py` com NumPy e OpenCV. O build do jogo consome o arquivo pronto.
 
 ## Visibilidade do céu sob o carro
 
