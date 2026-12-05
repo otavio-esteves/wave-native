@@ -30,17 +30,21 @@ void* native_handle(SDL_Window* window) {
     throw std::runtime_error("Driver de janela sem adapter: " + std::string(driver));
 }
 
-void run() {
-    int initial_width = 1280, initial_height = 720;
+void run(bool fullscreen) {
+    int window_width = 1280;
     SDL_Rect work_area{};
     if (SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &work_area)) {
-        initial_width = std::min(initial_width, work_area.w);
-        initial_height = std::min(initial_height, std::max(1, work_area.h - 64));
+        const int available_height = std::max(1, work_area.h - 64);
+        window_width = std::max(1, std::min({1600, work_area.w, available_height * 16 / 9}));
     }
     std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window(
-        SDL_CreateWindow("Wave | Gol 1000", initial_width, initial_height, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY),
+        SDL_CreateWindow("Wave | Gol 1000", window_width, std::max(1, window_width * 9 / 16),
+                         SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN),
         SDL_DestroyWindow);
     if (!window) throw std::runtime_error(SDL_GetError());
+    if (fullscreen && !SDL_SetWindowFullscreen(window.get(), true))
+        std::cerr << "Tela cheia indisponível: " << SDL_GetError() << '\n';
+    if (!SDL_ShowWindow(window.get())) throw std::runtime_error(SDL_GetError());
     auto handle = native_handle(window.get());
     const char* base = SDL_GetBasePath();
     if (!handle || !base) throw std::runtime_error("Janela ou diretório do jogo indisponível");
@@ -95,6 +99,11 @@ void run() {
             }
             if (event.type != SDL_EVENT_KEY_DOWN || event.key.repeat) continue;
             if (event.key.scancode == SDL_SCANCODE_ESCAPE) return;
+            if (event.key.scancode == SDL_SCANCODE_F11) {
+                const bool was_fullscreen = (SDL_GetWindowFlags(window.get()) & SDL_WINDOW_FULLSCREEN) != 0;
+                if (!SDL_SetWindowFullscreen(window.get(), !was_fullscreen))
+                    std::cerr << "Falha ao alternar tela cheia: " << SDL_GetError() << '\n';
+            }
             if (event.key.scancode == SDL_SCANCODE_R) reset = true;
             if (event.key.scancode == SDL_SCANCODE_C) {
                 camera.cockpit = !camera.cockpit;
@@ -158,8 +167,9 @@ void run() {
 }
 }
 
-int main(int argc, char**) {
-    if (argc != 1) { std::cerr << "Uso: wave_app\n"; return 2; }
+int main(int argc, char** argv) {
+    const bool windowed = argc == 2 && std::string_view(argv[1]) == "--windowed";
+    if (argc != 1 && !windowed) { std::cerr << "Uso: wave_app [--windowed]\n"; return 2; }
 #if defined(__linux__) && !defined(__ANDROID__)
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11");
 #endif
@@ -169,7 +179,7 @@ int main(int argc, char**) {
     }
     int status = 0;
     try {
-        run();
+        run(!windowed);
     } catch (const std::exception& e) {
         std::cerr << "Pátio do Gol: " << e.what() << '\n';
         status = 1;

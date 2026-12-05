@@ -38,6 +38,8 @@ def main():
         p.add_argument("--preset", choices=PRESETS, default="linux-yard")
         if command == "build":
             p.add_argument("--target")
+        if command == "play":
+            p.add_argument("--windowed", action="store_true", help="Iniciar em janela")
         if command == "test":
             p.add_argument("--suite", choices=("sim", "presentation", "assets"))
         if command == "simulate":
@@ -72,7 +74,7 @@ def main():
         return run(["ctest", "--test-dir", str(target_dir), "--output-on-failure",
                     "--no-tests=error", *labels]).returncode
     if args.command == "play":
-        return run([target_dir / "wave_app"]).returncode
+        return run([target_dir / "wave_app", *(["--windowed"] if args.windowed else [])]).returncode
 
     scenario = args.scenario.resolve()
     command = [target_dir / "wave_cli", scenario]

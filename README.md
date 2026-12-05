@@ -23,11 +23,14 @@ python3 tools/wave.py play
 | Esterçar | A/D ou ←/→ |
 | Puxar o freio de mão traseiro | Segurar espaço |
 | Alternar entre cabine e câmera externa | C |
+| Alternar entre tela cheia e janela | F11 |
 | Inspecionar o Gol na vista externa | Segurar o botão esquerdo e arrastar. Soltar para voltar à perseguição |
 | Olhar dentro da cabine | Arrastar com o botão esquerdo |
 | Aproximar ou afastar a visão | Roda do mouse |
 | Reposicionar o Gol e centralizar a câmera | R |
 | Sair | Esc |
+
+O jogo abre em tela cheia na resolução do monitor. Em um monitor Full HD, a janela de jogo tem 1920 × 1080 pixels. Para iniciar em janela, use `python3 tools/wave.py play --windowed`.
 
 Em ré, segurar W ou ↑ freia o Gol e volta a avançar. A simulação pausa quando a janela perde o foco. A [origem da iluminação e das superfícies](assets/yard/README.md) está registrada junto aos assets do pátio.
 
