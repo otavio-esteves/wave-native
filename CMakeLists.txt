@@ -25,6 +25,29 @@ if(WAVE_GRAPHICS)
     add_subdirectory(src/render)
     add_executable(wave_app apps/play.cpp)
     target_link_libraries(wave_app PRIVATE wave_sim wave_render SDL3::SDL3-shared)
+
+    set(WAVE_VULKAN_DRIVER_FILES "" CACHE STRING "Vulkan driver manifest paths for the local Wave build")
+    set(WAVE_VULKAN_DRIVERS_DISABLE "" CACHE STRING "Vulkan driver manifest filters for the local Wave build")
+    if(WAVE_VULKAN_DRIVER_FILES)
+        target_compile_definitions(wave_app PRIVATE
+            WAVE_VULKAN_DEFAULT_VARIABLE="VK_DRIVER_FILES"
+            WAVE_VULKAN_DEFAULT_VALUE="${WAVE_VULKAN_DRIVER_FILES}")
+    elseif(WAVE_VULKAN_DRIVERS_DISABLE)
+        target_compile_definitions(wave_app PRIVATE
+            WAVE_VULKAN_DEFAULT_VARIABLE="VK_LOADER_DRIVERS_DISABLE"
+            WAVE_VULKAN_DEFAULT_VALUE="${WAVE_VULKAN_DRIVERS_DISABLE}")
+    endif()
+
+    set(wave_linux_tools "${PROJECT_SOURCE_DIR}/deps/sdk/linux-tools/usr")
+    foreach(runtime_path IN ITEMS "${SDL3_DIR}" "${libcxx}" "${libcxxabi}")
+        cmake_path(IS_PREFIX wave_linux_tools "${runtime_path}" NORMALIZE uses_linux_tools)
+        if(uses_linux_tools)
+            # The extracted Debian libraries also need their indirect dependencies from the SDK.
+            target_link_options(wave_app PRIVATE "LINKER:--disable-new-dtags")
+            break()
+        endif()
+    endforeach()
+
     set(gol_source "${PROJECT_SOURCE_DIR}/assets/gol/source/gol.gltf")
     set(gol_packer "${PROJECT_SOURCE_DIR}/tools/assets/rebuild_gol.py")
     set(gol_output "${CMAKE_BINARY_DIR}/assets/gol.glb")

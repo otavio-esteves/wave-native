@@ -174,6 +174,19 @@ void run(bool fullscreen) {
 int main(int argc, char** argv) {
     const bool windowed = argc == 2 && std::string_view(argv[1]) == "--windowed";
     if (argc != 1 && !windowed) { std::cerr << "Uso: wave_app [--windowed]\n"; return 2; }
+#ifdef WAVE_VULKAN_DEFAULT_VARIABLE
+    // Configure the process environment before SDL or Filament starts any threads.
+    if (!SDL_getenv_unsafe("VK_LOADER_DRIVERS_DISABLE") && !SDL_getenv_unsafe("VK_LOADER_DRIVERS_SELECT") &&
+        !SDL_getenv_unsafe("VK_DRIVER_FILES") && !SDL_getenv_unsafe("VK_ICD_FILENAMES") &&
+        !SDL_getenv_unsafe("VK_ADD_DRIVER_FILES")) {
+        if (SDL_setenv_unsafe(WAVE_VULKAN_DEFAULT_VARIABLE, WAVE_VULKAN_DEFAULT_VALUE, 0) != 0) {
+            std::cerr << "Falha ao configurar o driver Vulkan deste build\n";
+            return 3;
+        }
+        std::clog << "Configuração Vulkan do build " << WAVE_VULKAN_DEFAULT_VARIABLE
+                  << '=' << WAVE_VULKAN_DEFAULT_VALUE << '\n';
+    }
+#endif
 #if defined(__linux__) && !defined(__ANDROID__)
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11");
 #endif

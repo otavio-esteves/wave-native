@@ -102,6 +102,29 @@ Catch2 cobre regras, parser restrito de CLI e invariantes úteis. CTest organiza
 
 Ao depurar build, capturar o primeiro erro relevante e o comando que o produziu. Corrigir causa ou configuração antes de ampliar suppressions. Não desabilitar assertions, sanitizers ou testes para obter uma marca verde sem registrar uma mudança de requisito legítima.
 
+### Abertura do pátio no Linux
+
+Depois de `python3 tools/wave.py build`, o executável `build/linux-yard/wave_app` pode ser aberto diretamente no checkout. Quando o build usa as bibliotecas extraídas em `deps/sdk/linux-tools`, o executável guarda o caminho do SDK para carregar também dependências indiretas como `libsndio.so.7` e `libunwind.so.1`.
+
+Se a janela ficar vazia ao abrir, `timeout 10s vulkaninfo --summary` ajuda a verificar se a inicialização do Vulkan também trava fora do Wave. Em Debian 13.8 com Intel HD 4400 e Radeon R7 M260, a espera ocorreu durante a retomada da Radeon. Nessa combinação, `VK_LOADER_DRIVERS_DISABLE='radeon*' python3 tools/wave.py play` permite testar a abertura pela Intel. [Filtros do loader Vulkan](https://github.com/KhronosGroup/Vulkan-Loader/blob/main/docs/LoaderDriverInterface.md#driver-disable-filtering)
+
+Para usar esse filtro nas próximas aberturas, configure e recompile o build local. O comando `play` e a abertura direta passam a usar o filtro automaticamente.
+
+```bash
+cmake --preset linux-yard -DWAVE_VULKAN_DRIVERS_DISABLE='radeon*'
+python3 tools/wave.py build
+```
+
+Para iniciar pela Radeon quando o driver está operacional, configure o manifesto RADV instalado nesta máquina e recompile.
+
+```bash
+cmake --preset linux-yard -DWAVE_VULKAN_DRIVER_FILES=/usr/share/vulkan/icd.d/radeon_icd.json \
+  -DWAVE_VULKAN_DRIVERS_DISABLE=
+python3 tools/wave.py build
+```
+
+As opções ficam no cache CMake desse build. `WAVE_VULKAN_DRIVER_FILES` tem precedência sobre o filtro de exclusão. Uma seleção explícita no ambiente do processo tem precedência sobre a configuração do build, por exemplo `VK_DRIVER_FILES=/usr/share/vulkan/icd.d/intel_hasvk_icd.json` nesta máquina. Para voltar à detecção padrão, esvazie ambas as opções do CMake e recompile. [Seleção de drivers no loader Vulkan](https://github.com/KhronosGroup/Vulkan-Loader/blob/main/docs/LoaderDriverInterface.md#overriding-the-default-driver-discovery)
+
 ## 7. Plano de CI
 
 **Estes jobs são especificação; não se presume que workflows já existam.** Cada job publica logs e identifica commit, ambiente e comando.
