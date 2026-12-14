@@ -6,7 +6,9 @@ O Wave Native será a nova implementação do Wave, independente de uma engine d
 
 ## Estado deste repositório
 
-A sessão jogável contém o **Gol 1000 do Wave** e um pátio de manobras de 44 × 72 m. A sessão começa atrás do Gol. A câmera acompanha o rumo do carro e conserva a pista à vista durante a curva. C leva ao banco do motorista, com volante, velocímetro e retrovisor central funcionais. A apresentação usa Filament e SDL3, e a física de tração dianteira, suspensão e colisão usa Jolt. [Compare o Gol com as referências e veja a saída da baia em Full HD.](docs/planning/GOL_BAIA.md)
+A sessão jogável contém o **Gol 1000 do Wave** e um pátio de manobras de 44 × 72 m. A sessão começa atrás do Gol. A câmera acompanha o rumo do carro e conserva a pista à vista durante a curva. C leva ao banco do motorista, com volante, velocímetro e três retrovisores funcionais. [Compare a silhueta do Gol e a perspectiva da câmera antes e depois.](docs/planning/GOL_FORMA.md) [Veja a revisão da cabine e dos faróis em 1080p.](docs/planning/GOL_LUZES.md) A apresentação usa Filament e SDL3, e a física de tração dianteira, suspensão e colisão usa Jolt. [Compare o Gol com as referências e veja a saída da baia em Full HD.](docs/planning/GOL_BAIA.md)
+
+[Compare o Gol antes e depois da revisão de 13/12, por fora e no banco do motorista.](docs/planning/GOL_SERIE.md)
 
 ## Dirigir no Linux
 
@@ -23,15 +25,16 @@ python3 tools/wave.py play
 | Esterçar | A/D ou ←/→ |
 | Puxar o freio de mão traseiro | Segurar espaço |
 | Alternar entre cabine e câmera externa | C |
+| Ligar ou desligar faróis, lanternas de posição e iluminação do painel | L |
 | Alternar entre tela cheia e janela | F11 |
-| Alternar a suavização dos contornos entre padrão e alta | F8 |
+| Alternar entre resolução interna adaptativa e amostragem alta | F8 |
 | Inspecionar o Gol na vista externa | Segurar o botão esquerdo e arrastar. Soltar para voltar à perseguição |
 | Olhar dentro da cabine | Arrastar com o botão esquerdo |
 | Aproximar ou afastar a visão | Roda do mouse |
 | Reposicionar o Gol e centralizar a câmera | R |
 | Sair | Esc |
 
-O jogo abre em tela cheia na resolução do monitor. Em um monitor Full HD, a janela de jogo tem 1920 × 1080 pixels. Para iniciar em janela, use `python3 tools/wave.py play --windowed`.
+O jogo abre em tela cheia na resolução do monitor, com os faróis acesos. O modo padrão ajusta a resolução interna à carga da GPU. F8 ativa a amostragem alta para inspecionar detalhes. A iluminação dos faróis é visível nas lentes e ainda não projeta um facho sobre a pista. Para iniciar em janela, use `python3 tools/wave.py play --windowed`.
 
 Em ré, segurar W ou ↑ freia o Gol e volta a avançar. A simulação pausa quando a janela perde o foco. A [origem da iluminação e das superfícies](assets/yard/README.md) está registrada junto aos assets do pátio.
 

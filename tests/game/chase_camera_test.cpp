@@ -28,16 +28,36 @@ int main() {
     check(!camera.cockpit && std::abs(start.eye.x) < 1e-6f && start.eye.z > 4.f &&
           std::abs(start.target.x) < 1e-6f && start.target.z < 0,
           "The default camera must start on the longitudinal centreline behind the car.");
-    // Project two points on the stationary Gol into the frame (0 = top).
-    const auto screen_y = [&](float height, float z) {
-        const float aim = std::atan2(start.target.y - start.eye.y, start.eye.z - start.target.z);
-        const float ray = std::atan2(height - start.eye.y, start.eye.z - z);
-        return .5f - .5f * std::tan(ray - aim) / std::tan(start.fov * pi / 360.f);
+    // Project points on the Gol into the frame (0 = top).
+    const auto screen_y = [](const wave::ChasePlacement& view, float height, float z) {
+        const float aim = std::atan2(view.target.y - view.eye.y, std::abs(view.eye.z - view.target.z));
+        const float ray = std::atan2(height - view.eye.y, std::abs(view.eye.z - z));
+        return .5f - .5f * std::tan(ray - aim) / std::tan(view.fov * pi / 360.f);
     };
-    const float roof = screen_y(1.37f, .75f);
-    const float rearTyre = screen_y(0.f, 1.179f);
+    const float roof = screen_y(start, 1.37f, .75f);
+    const float rearTyre = screen_y(start, 0.f, 1.179f);
     check(roof > .37f && roof < .49f && rearTyre > .75f && rearTyre < .90f,
           "Leave road visible above the roof and ground below the rear tyres.");
+    // Allow a small margin around the lower bumper at the rear tyre line.
+    for (float speed : {0.f, 10.f, 20.f}) {
+        wave::Pose rolling;
+        rolling.speed = speed;
+        const auto view = wave::chase_placement(rolling, camera);
+        check(screen_y(view, 0.f, 1.179f) - screen_y(view, .26f, 1.80f) > .025f,
+              "The rear bumper must leave a visible strip of tyre in the follow view.");
+    }
+    // In a low frontal view the nose should leave a strip of tyre visible below it.
+    wave::CameraView orbit{.yaw = pi, .pitch = -.195f, .zoom = 1.47f};
+    const auto front = wave::chase_placement(pose, orbit);
+    const float contact = screen_y(front, 0.f, -1.179f);
+    check(contact < .95f && contact - screen_y(front, .258f, -1.85f) > .06f &&
+          screen_y(front, 1.37f, -.10f) > .05f,
+          "Keep the roof and front tyres visible during a low front inspection.");
+    orbit.zoom = 1.f;
+    const auto wide = wave::chase_placement(pose, orbit);
+    check(wide.fov > front.fov && std::abs(wide.eye.z - front.eye.z) < .001f,
+          "Zooming in on the grille must preserve the perspective of the cabin.");
+
     // Cross the -pi/pi seam in a continuous turn without swinging to the side.
     for (int i = 0; i <= 240; ++i) {
         set_heading(pose, i * .018f);
@@ -81,6 +101,11 @@ int main() {
           std::lerp(wall.target.y, wall.eye.y, crossing) > 1.1f,
           "The line of sight must clear the top of the perimeter wall.");
 
+    const float bumperZ = pose.z + 1.90f;
+    const float toWall = (36.f - bumperZ) / (wall.eye.z - bumperZ);
+    check(std::lerp(.25f, wall.eye.y, toWall) > 1.05f,
+          "A low rear inspection three metres from the wall must show the bumper.");
+
     pose = {};
     pose.z = 17.f;
     camera.zoom = .72f;
@@ -107,6 +132,9 @@ int main() {
     pose.z = -34.5f;
     camera.yaw = pi;
     const auto shop = wave::chase_placement(pose, camera);
+    pose.z = -18.f;
+    check(shop.fov > wave::chase_placement(pose, camera).fov,
+          "Widen the field of view when the workshop shortens the inspection orbit.");
     check(shop.eye.z > -38.1f && shop.eye.z < -37.6f,
           "The far-end inspection must stop ahead of the workshop awning.");
 }

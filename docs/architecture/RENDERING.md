@@ -1,8 +1,8 @@
 # Renderização e identidade visual
 
-O pátio roda no Linux x86-64 com SDL3, X11/XWayland e Filament Vulkan. A perseguição é a vista inicial. A sessão também oferece cabine e retrovisor central. As seções abaixo também descrevem o trabalho previsto para outros mapas, plataformas e ferramentas. [Teste da câmera e do Gol no pátio](../planning/PERSEGUICAO.md)
+O pátio roda no Linux x86-64 com SDL3, X11/XWayland e Filament Vulkan. A perseguição é a vista inicial. A sessão também oferece cabine e três retrovisores. As seções abaixo também descrevem o trabalho previsto para outros mapas, plataformas e ferramentas. [Teste da câmera e do Gol no pátio](../planning/PERSEGUICAO.md)
 
-A janela do jogo abre em tela cheia na resolução do monitor. No pátio Full HD, o Filament renderiza a vista principal com amostragem espacial acima da resolução de saída. F8 alterna entre padrão e alto. O limite interno é 3840 × 2160. A troca de câmera mantém os contornos independentes dos quadros anteriores. [Comparação em Full HD](../planning/GOL_1080P.md)
+A janela do jogo abre em tela cheia na resolução do monitor. No modo padrão, o Filament mira 60 quadros/s ajustando a resolução interna da vista principal entre 50% e 100% por eixo, com FXAA. Sem temporização de GPU, o modo padrão usa 75% por eixo. F8 alterna para amostragem fixa de até 2× por eixo. Ambos os modos limitam a resolução interna a 3840 × 2160. [Medição em Full HD](../planning/GOL_1080P.md)
 
 O pátio prepara a reflexão especular em nove pontos sob a cobertura. O adaptador gráfico interpola essas amostras em função da posição do veículo apresentado. [Decisão sobre reflexos locais](../adr/0009-inspection-probes.md)
 
@@ -36,6 +36,12 @@ Não copiar componentes de matrizes e quaternions entre bibliotecas presumindo l
 
 A câmera do cockpit nasce de um socket do veículo. Ajustes de altura, distância, FOV e amortecimento ficam em dados versionados. O atraso visual da câmera não altera a física. Câmeras de captura fixam pose e exposição; câmera de jogo pode ter conforto e resposta próprios. A perseguição usa o rumo horizontal da carroceria como referência mesmo em ré. Em curva, o atraso angular é limitado. Largar o arrasto do mouse devolve a câmera à traseira. O afastamento leva em conta as muretas do pátio.
 
+Na [perseguição do Gol](../planning/GOL_REVISAO.md), com o carro parado, zoom neutro e espaço livre, o raio é de 6,45 m e o campo vertical é de 37°. O olho fica a cerca de 1,42 m do piso para deixar os pneus visíveis sob o para-choque. Até 20 m/s, a distância aumenta em até 0,42 m e o campo abre até 40°.
+
+Na [inspeção externa do Gol](../planning/GOL_FORMA.md), baixar a câmera ou girar para a lateral e a frente aumenta gradualmente o raio da órbita até 8,25 m. Em espaço livre, o zoom passa a variar o campo de visão para preservar a perspectiva. A órbita alta volta ao raio de 5,50 m em repouso com zoom neutro. A câmera sobe perto das muretas considerando a projeção da carroceria sobre a normal da parede. As vigas limitam essa subida. Se os pilares ou a oficina encurtam a distância até o carro, o campo de visão volta a abrir.
+
+A [vista da cabine](../planning/GOL_REVISAO.md) parte de uma inclinação de −0,224 rad em relação ao carro e usa balanço de branco e curva de sombras próprios para compensar o azul da luz indireta. A oclusão de ambiente em espaço de tela usa raio de 0,235 m na cabine e 0,39 m na câmera externa. O raio menor limita o escurecimento ao redor dos comandos pequenos.
+
 ## 4. Backends, versão e prova de integração
 
 O candidato inicial é Vulkan nos dois sistemas. OpenGL é uma alternativa de diagnóstico/compatibilidade, adotada somente após build e teste específicos. Não anunciar suporte a todos os backends que Filament oferece se o Wave testou apenas um.
@@ -47,6 +53,8 @@ O adapter de janela é parte do Wave. Os exemplos oficiais Filament usam SDL2; o
 M0 precisa abrir janela, desenhar uma primitiva e um glTF mínimo, redimensionar, minimizar/restaurar, capturar um frame e encerrar corretamente. Uma captura por software permite verificar funcionalidade; não substitui o teste no driver/GPU alvo nem serve como benchmark de desempenho.
 
 ## 5. Materiais e iluminação
+
+No pátio diurno, a tecla L controla um estado de apresentação da sessão. A luz começa ligada e persiste durante a troca de câmera e o reposicionamento. O adaptador procura cada material pelo nome no nó glTF. A emissão das lentes dianteiras e dos instrumentos acompanha o interruptor. A intensidade do freio prevalece sobre a de posição na mesma câmara vermelha. A ré permanece independente. Freio e ré vêm da pose apresentada. O brilho ao redor das altas luzes usa o efeito de bloom durante a inspeção da dianteira com os faróis ligados. A intensidade cai até zero na lateral. A perseguição normal e a cabine dispensam esse passe. A emissão não projeta um facho no piso. [Verificação no Gol](../planning/GOL_LUZES.md)
 
 O primeiro conjunto visual contém pintura, metal, borracha, asfalto, vidro e emissivo. Cada material tem parâmetros legíveis e unidades/faixas documentadas. Preferir o modelo padrão e clear coat onde apropriado. Um shader novo exige um efeito concreto que os materiais existentes não atendam.
 
@@ -70,7 +78,7 @@ M2 inclui um recorte pequeno da cabine e da rua. Comparar referência e novo ren
 
 ## 7. Retrovisores
 
-O retrovisor central do Gol reflete a posição do olho do motorista no plano de `MirrorCenter`. A projeção assimétrica passa pelas quatro bordas do vidro. Na câmera interna, o renderer desenha primeiro a vista traseira em um alvo linear de 448 × 108 px, exclui a superfície do próprio espelho e amostra o resultado antes do processamento de cor da cabine. A câmera externa dispensa esse passe. Os dois retrovisores laterais usam a sonda de ambiente. [Implementação](../../src/render/rear_mirror.cpp)
+Na cabine do Gol, cada espelho visível reflete o olho do motorista no plano do respectivo nó (`MirrorCenter`, `LeftMirror` ou `RightMirror`). A projeção assimétrica passa pelas bordas do vidro. O renderer testa a visibilidade de uma esfera que envolve cada espelho antes de renderizar a vista correspondente. Os alvos lineares RGBA16F medem 448 × 108 px no centro e 256 × 128 px em cada lateral. As vistas excluem as próprias superfícies de reflexão, sombras e refração de tela. A câmera externa dispensa esses passes e mantém a sonda do ambiente nas laterais. [Implementação](../../src/render/rear_mirror.cpp)
 
 A prova M2 começa com um único espelho e objetos assimétricos identificáveis. Validar o lado esquerdo/direito, movimento relativo e comportamento quando a cabeça muda de posição. Não aplicar simultaneamente uma câmera refletida e uma inversão UV sem justificar ambas: isso pode inverter a imagem duas vezes. Uma câmera traseira aproximada pode ajudar a investigar, mas deve ser identificada como aproximação.
 

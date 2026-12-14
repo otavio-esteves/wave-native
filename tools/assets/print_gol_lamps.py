@@ -39,8 +39,14 @@ def draw(output, source, name, photo, cells, dye, emission=None, passive=False):
     edge = np.minimum(np.minimum(u, 1 - u) * 1.34, np.minimum(v, 1 - v))
     ring = np.exp(-((edge - 0.039) / 0.011) ** 2)
     field_weight = smooth(0.018, 0.052, edge)
-    relief = detail * 0.00105 + 0.00040 * ring
+    relief = detail * 0.00105 + 0.0008 * ring
     bulb_distance = np.sqrt(((u - 0.50) / 0.40) ** 2 + ((v - 0.55) / 0.47) ** 2)
+    # Shallow square prisms modulate the photos of the recessed reflector.
+    phase = 2 * np.pi
+    gx = np.cos(phase * u * (19 if cells > 1 else 16))
+    gy = np.cos(phase * v * 13)
+    tool = gx * gy + 0.42 * gx + 0.32 * gy
+    relief += field_weight * (0.00029 * tool + 0.0005 * np.cos(phase * v * 3.8))
     detail_gain = 1.12 if name == "rear_indicators" else 1.48
     colors, normals, emissions = [], [], []
 
@@ -48,14 +54,15 @@ def draw(output, source, name, photo, cells, dye, emission=None, passive=False):
         flip = cell == 1
         prisms = detail[:, ::-1] if flip else detail
         low = broad[:, ::-1] if flip else broad
-        backing = 0.82 + 0.43 * (low / max(broad.mean(), 0.01) - 1)
+        backing = 0.91 + 0.4 * (low / max(broad.mean(), 0.01) - 1)
         well = np.clip(backing + detail_gain * prisms, 0.27, 1.45)
         silver = np.clip((prisms - 0.105) * 1.65, 0, 0.24)
         if passive:
             silver *= 0.40
+        well *= 0.97 + 0.18 * tool + 0.19 * ring
         color = np.asarray(dye) * well[:, :, None]
         color += silver[:, :, None] * np.array([0.58, 0.57, 0.48])
-        color *= (1 - 0.45 * (1 - field_weight) + 0.13 * ring)[:, :, None]
+        color *= (1 - 0.45 * (1 - field_weight) + 0.21 * ring)[:, :, None]
         colors.append(color)
 
         # Gradient in metres on the tangent plane of the reflector.
@@ -70,8 +77,9 @@ def draw(output, source, name, photo, cells, dye, emission=None, passive=False):
             # The inner chamber contains the bulb. The adjoining chambers
             # receive only a small fraction of its light through the cover.
             d = bulb_distance
-            energy = (0.07 + 0.30 * np.exp(-1.4 * d * d) + 0.54 * np.exp(-7 * d * d)) * field_weight
+            energy = (0.085 + 0.43 * np.exp(-1.32 * d * d) + 0.88 * np.exp(-6 * d * d)) * field_weight
             energy *= np.clip(0.92 + 1.35 * prisms, 0.53, 1.33) * (1 if cell == 0 else 0.075)
+            energy *= 1 + 0.29 * tool
             linear = energy[:, :, None] * np.asarray(emission)
             srgb = np.where(linear <= 0.0031308, 12.92 * linear, 1.055 * linear ** (1 / 2.4) - 0.055)
             emissions.append(srgb)
@@ -89,10 +97,10 @@ def main():
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for spec in (
-        ("rear_indicators", "seta.jpg", 3, (0.90, 0.48, 0.13)),
-        ("brake_lamps", "lanterna.jpg", 3, (0.70, 0.085, 0.067), (1, 0.035, 0.012)),
-        ("reverse_lamps", "re.jpg", 1, (0.71, 0.72, 0.70), (1, 0.86, 0.69)),
-        ("rear_retroreflectors", "lanterna.jpg", 1, (0.69, 0.073, 0.053), None, True),
+        ("rear_indicators", "seta.jpg", 3, (1.00, 0.487, 0.08)),
+        ("brake_lamps", "lanterna.jpg", 3, (0.87, 0.046, 0.029), (1, 0.008, 0.002)),
+        ("reverse_lamps", "re.jpg", 1, (0.9, 0.89, 0.856), (1, 0.86, 0.69)),
+        ("rear_retroreflectors", "lanterna.jpg", 1, (0.853, 0.028, 0.032), None, True),
     ):
         draw(args.output_dir, args.source_dir, *spec)
 

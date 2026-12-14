@@ -62,9 +62,22 @@ struct ChasePlacement {
 inline ChasePlacement chase_placement(const Pose& pose, const CameraView& camera) {
     const float heading = chassis_heading(pose);
     const float azimuth = heading + camera.chaseLag + camera.yaw;
-    const float elevation = std::clamp(.185f + camera.pitch, -.055f, 1.24f);
+    const float orbitElevation = std::clamp(.185f + camera.pitch, -.055f, 1.24f);
     const float speed = std::clamp(std::abs(pose.speed) / 20.f, 0.f, 1.f);
-    const float radius = (5.50f + .42f * speed) / std::clamp(camera.zoom, .72f, 1.8f);
+    // A close wide-angle view makes the nose loom over the roof and hides
+    // the tyres. Back off for low inspection angles and zoom with the lens.
+    const auto smooth = [](float value) {
+        const float t = std::clamp(value, 0.f, 1.f);
+        return t * t * (3.f - 2.f * t);
+    };
+    const float inspection = std::max(smooth(-camera.pitch / .14f),
+                                      smooth(std::abs(camera.yaw) / .95f) * smooth((.82f - orbitElevation) / .50f));
+    // Keep the rear tyre contact patches in sight below the bumper. Ease back
+    // to the original orbit as the driver looks up, down or around the car.
+    const float following = (1.f - inspection) * (1.f - smooth(camera.pitch / .36f));
+    const float elevation = orbitElevation - .089f * following;
+    const float chaseRadius = (5.50f + .95f * following + .42f * speed) / std::clamp(camera.zoom, .72f, 1.8f);
+    const float radius = std::lerp(chaseRadius, 8.25f, inspection);
     const float lateral = std::sin(azimuth), longitudinal = std::cos(azimuth);
     // Lower a high orbit under the inspection shelter while keeping the chosen
     // eye-to-car radius. Outside the eaves the height limit recedes continuously.
@@ -79,15 +92,26 @@ inline ChasePlacement chase_placement(const Pose& pose, const CameraView& camera
     const float groundRadius = std::sqrt(std::max(0.f, radius * radius - lift * lift));
     ChasePlacement::Point eye{pose.x + lateral * groundRadius, pivotY + lift,
                               pose.z + longitudinal * groundRadius};
-    // Ease a low inspection angle above the 1 m perimeter before crossing it.
-    const float wallDistance = std::min(22.f - std::abs(eye.x), 36.f - std::abs(eye.z));
-    const float nearWall = std::clamp(1.f - wallDistance, 0.f, 1.f);
-    eye.y = std::lerp(eye.y, std::max(eye.y, 1.24f), nearWall * nearWall * (3.f - 2.f * nearWall));
     // Look down the road when following. A side or front inspection faces the body.
-    const float lead = (1.05f + .75f * speed) * std::max(0.f, std::cos(camera.yaw));
+    const float lead = (1.05f + .75f * speed) * std::max(0.f, std::cos(camera.yaw)) * (1.f - inspection);
     const ChasePlacement::Point target{pose.x - std::sin(heading) * lead,
-                                       std::max(.89f, pose.y + .89f),
+                                       std::max(.89f, pose.y + .89f) + .20f * following - .17f * inspection,
                                        pose.z - std::cos(heading) * lead};
+    // A ray to the centre can clear the wall while the bumper is hidden.
+    // Project the body footprint onto each wall normal and lift the eye
+    // above the line from the lower bumper through the top of the wall.
+    const auto clearWall = [&](float center, float extent, float to, float limit) {
+        const float past = std::abs(to) - limit;
+        if (past <= -1.f) return;
+        const float gap = limit - (to < 0.f ? -center : center) - extent;
+        // Bound the slope when parked against the wall, and respect the roof.
+        const float rise = .85f * std::max(past, 0.f) / std::max(gap, 1.f);
+        const float height = std::min(ceiling, 1.24f + rise);
+        eye.y = std::lerp(eye.y, std::max(eye.y, height), smooth(1.f + past));
+    };
+    const float sinH = std::abs(std::sin(heading)), cosH = std::abs(std::cos(heading));
+    clearWall(pose.x, 1.95f * sinH + .81f * cosH, eye.x, 22.f);
+    clearWall(pose.z, 1.95f * cosH + .81f * sinH, eye.z, 36.f);
     // Keep the whole sightline in front of the pillar rows and the workshop.
     // The bounds include the trim and a margin for the camera's near plane.
     float arm = 1.f;
@@ -109,7 +133,14 @@ inline ChasePlacement chase_placement(const Pose& pose, const CameraView& camera
     avoid({-24.0f, -.2f, -46.9f}, {-3.5f, 4.5f, -37.98f});
     eye = {std::lerp(target.x, eye.x, arm), std::lerp(target.y, eye.y, arm),
            std::lerp(target.z, eye.z, arm)};
-    return {eye, target, 45.f + 3.f * speed};
+    // Widen the lens again when an obstacle shortens the arm.
+    constexpr float radians = std::numbers::pi_v<float> / 180.f;
+    const float chaseFov = 45.f - 8.f * following + 3.f * speed;
+    if (inspection == 0.f) return {eye, target, chaseFov};
+    const float distance = std::max(chaseRadius, arm * radius);
+    const float scale = (1.f - .15f * inspection) * chaseRadius / distance;
+    const float fov = 2.f * std::atan(std::tan(.5f * chaseFov * radians) * scale) / radians;
+    return {eye, target, fov};
 }
 
 }  // namespace wave

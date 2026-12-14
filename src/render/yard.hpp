@@ -13,6 +13,7 @@ public:
     Yard(const Yard&) = delete;
     Yard& operator=(const Yard&) = delete;
     void draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraView& camera = {});
+    void setHeadlights(bool enabled);
     void setHighQuality(bool enabled);
     bool highQuality() const;
 

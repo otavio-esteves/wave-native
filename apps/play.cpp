@@ -58,6 +58,8 @@ void run(bool fullscreen) {
     auto clock = Clock::now();
     double accumulator = 0;
     bool reverse = false, reset = false;
+    bool headlights = true;
+    yard.setHeadlights(headlights);
     wave::CameraView camera;
     wave::ChaseCamera chase;
     const auto recenter = [&] {
@@ -100,6 +102,10 @@ void run(bool fullscreen) {
             }
             if (event.type != SDL_EVENT_KEY_DOWN || event.key.repeat) continue;
             if (event.key.scancode == SDL_SCANCODE_ESCAPE) return;
+            if (event.key.scancode == SDL_SCANCODE_L) {
+                headlights = !headlights;
+                yard.setHeadlights(headlights);
+            }
             if (event.key.scancode == SDL_SCANCODE_F8) yard.setHighQuality(!yard.highQuality());
             if (event.key.scancode == SDL_SCANCODE_F11) {
                 const bool was_fullscreen = (SDL_GetWindowFlags(window.get()) & SDL_WINDOW_FULLSCREEN) != 0;
@@ -159,7 +165,7 @@ void run(bool fullscreen) {
         if (speed != title_speed || reverse != title_reverse || high_quality != title_high_quality) {
             char title[240];
             std::snprintf(title, sizeof(title),
-                "Wave | Gol 1000   %d km/h   [%s] | AA %s · WASD ou setas · Espaço freio de mão · F8 qualidade · F11 tela · C câmera · R reposicionar · Esc sair",
+                "Wave | Gol 1000   %d km/h   [%s] | AA %s · WASD ou setas · Espaço freio de mão · F8 qualidade · F11 tela · C câmera · L faróis · R reposicionar · Esc sair",
                 speed, reverse ? "Ré" : "D", high_quality ? "alto" : "padrão");
             SDL_SetWindowTitle(window.get(), title);
             title_speed = speed;

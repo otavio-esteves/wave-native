@@ -1,23 +1,23 @@
 #pragma once
 
 #include <memory>
-#include <utils/Entity.h>
 
 namespace filament {
 class Camera;
 class Engine;
 class Renderer;
 class Scene;
+namespace gltfio { class FilamentAsset; }
 }
 
 namespace wave {
 
-// The mount's +Z faces the driver. Its local XY plane is the reflecting glass.
-class RearMirror {
+// The optical mounts use local XY for the glass, with +Z facing the driver.
+class RearMirrors {
 public:
-    RearMirror(filament::Engine& engine, filament::Scene& scene, utils::Entity mount,
+    RearMirrors(filament::Engine& engine, filament::Scene& scene, filament::gltfio::FilamentAsset& car,
                const char* assetDirectory);
-    ~RearMirror();
+    ~RearMirrors();
     void update(const filament::Camera& driver, filament::Renderer& renderer);
 
 private:

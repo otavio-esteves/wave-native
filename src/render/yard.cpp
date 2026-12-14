@@ -44,11 +44,13 @@ using namespace filament;
 namespace fs = std::filesystem;
 
 namespace {
+// Keep contact shadows local to the vents, steering column and seat seams.
 constexpr AmbientOcclusionOptions cabinOcclusion{
-    .radius = .34f, .intensity = .85f, .quality = QualityLevel::MEDIUM, .enabled = true
+    .radius = .235f, .power = 1.54f, .intensity = 1.52f, .bilateralThreshold = .025f,
+    .quality = QualityLevel::MEDIUM, .enabled = true
 };
 constexpr AmbientOcclusionOptions exteriorOcclusion{
-    .radius = .42f, .power = 1.3f, .intensity = 1.25f, .bilateralThreshold = .08f,
+    .radius = .39f, .power = 1.60f, .intensity = 1.55f, .bilateralThreshold = .08f,
     .quality = QualityLevel::MEDIUM, .enabled = true
 };
 
@@ -69,7 +71,7 @@ struct Yard::Scene {
     std::unique_ptr<gltfio::TextureProvider> textureDecoder;
     gltfio::FilamentAsset* car{};
     gltfio::FilamentAsset* yard{};
-    std::unique_ptr<RearMirror> mirror;
+    std::unique_ptr<RearMirrors> mirrors;
     std::unique_ptr<VehicleLights> lights;
     // Borrowed from yard. These are the three horizontal surfaces the car can cross.
     std::vector<MaterialInstance*> pavement;
@@ -93,20 +95,24 @@ struct Yard::Scene {
 
     void configureSampling() {
         const auto viewport = view->getViewport();
-        // Sample the whole material, including subpixel highlights and alpha,
-        // at 1.5x per axis in Balanced or 2x in High. Bound the target at 4K.
         const auto longSide = std::max(viewport.width, viewport.height);
         const auto shortSide = std::min(viewport.width, viewport.height);
-        const float scale = std::min({highQualityRequested ? 2.f : 1.5f,
+        const float maxScale = std::min({highQualityRequested ? 2.f : 1.f,
                 3840.f / std::max(1u, longSide), 2160.f / std::max(1u, shortSide)});
+        // Drive at up to native resolution. Reserve supersampling for inspection.
+        const float minScale = highQualityRequested ? maxScale : std::min(.5f, maxScale);
         view->setDynamicResolutionOptions({
-            .minScale = math::float2(scale), .maxScale = math::float2(scale),
-            .sharpness = 0.f, .enabled = scale > 1.f,
+            .minScale = math::float2(minScale), .maxScale = math::float2(maxScale),
+            .sharpness = 0.f, .enabled = true,
             .homogeneousScaling = true
         });
-        // Filament disables render scaling when the backend lacks timing support.
-        const bool supersampled = view->getDynamicResolutionOptions().enabled;
-        view->setMultiSampleAntiAliasingOptions({.enabled = !supersampled, .sampleCount = 4});
+        if (!view->getDynamicResolutionOptions().enabled) {
+            // Filament also supports fixed scaling on backends without GPU timers.
+            const math::float2 fallback(std::min(.75f, maxScale));
+            view->setDynamicResolutionOptions({.minScale = fallback, .maxScale = fallback, .enabled = true});
+        }
+        const bool supersampled = highQualityRequested && maxScale > 1.f;
+        view->setAntiAliasing(supersampled ? AntiAliasing::NONE : AntiAliasing::FXAA);
     }
 
     void loadModel(gltfio::FilamentAsset*& result, const fs::path& path) {
@@ -149,15 +155,14 @@ struct Yard::Scene {
         // approach display white. This LUT is generated once at startup.
         const PBRNeutralToneMapper daylightMapper;
         exteriorGrade = ColorGrading::Builder().toneMapper(&daylightMapper)
-            .whiteBalance(.065f, 0.f)
-            .curves(math::float3{.80f}, math::float3{.18f}, math::float3{1.f}).build(*engine);
-        // Lift the dark dashboard while retaining daylight detail through the windshield.
+            .whiteBalance(.125f, .015f).saturation(.93f)
+            .curves(math::float3{.844f}, math::float3{.18f}, math::float3{1.f}).build(*engine);
+        // Balance the cool skylight in the cabin and retain detail through the windshield.
         cabinGrade = ColorGrading::Builder()
-            .curves(math::float3{.76f}, math::float3{.18f}, math::float3{1.f}).build(*engine);
+            .whiteBalance(.202f, .015f).saturation(.95f)
+            .curves(math::float3{.859f}, math::float3{.18f}, math::float3{1.f}).build(*engine);
         view->setScene(world);
         view->setCamera(camera);
-        // Preserve fine type and lens detail after spatial resolve.
-        view->setAntiAliasing(AntiAliasing::NONE);
         configureSampling();
         materials = gltfio::createUbershaderProvider(engine, UBERARCHIVE_DEFAULT_DATA, UBERARCHIVE_DEFAULT_SIZE);
         loader = gltfio::AssetLoader::create({engine, materials});
@@ -203,7 +208,7 @@ struct Yard::Scene {
         steeringRest = transforms.getTransform(steeringWheel);
         speedNeedle = transforms.getInstance(requireNode("SpeedNeedle"));
         needleRest = transforms.getTransform(speedNeedle);
-        mirror = std::make_unique<RearMirror>(*engine, *world, requireNode("MirrorCenter"), dir.string().c_str());
+        mirrors = std::make_unique<RearMirrors>(*engine, *world, *car, dir.string().c_str());
 
         math::float3 sh[9];
         reflections = cubemap(dir / "daylight/daylight_ibl.ktx", sh);
@@ -213,11 +218,11 @@ struct Yard::Scene {
         const auto sunDirection = parkRotation * math::float3{.422f,-.706f,-.574f};
         light = IndirectLight::Builder().rotation(math::mat3f(parkRotation))
                     .reflections(reflections).irradiance(3, sh)
-                    .intensity(49500.f).build(*engine);
+                    .intensity(57700.f).build(*engine);
         bayReflections = std::make_unique<InspectionReflections>(*engine, dir / "inspection_probes");
         bayLight = IndirectLight::Builder().rotation(math::mat3f(parkRotation))
                     .reflections(bayReflections->texture()).irradiance(3, sh)
-                    .intensity(49500.f).build(*engine);
+                    .intensity(57700.f).build(*engine);
         sky = Skybox::Builder().environment(skyTexture).showSun(false).build(*engine);
         world->setIndirectLight(light);
         world->setSkybox(sky);
@@ -229,7 +234,7 @@ struct Yard::Scene {
         shadows.cascadeSplitPositions[0] = .16f;
         shadows.stable = true;
         LightManager::Builder(LightManager::Type::SUN)
-            .direction(sunDirection).color({1.f,.982f,.918f}).intensity(90000.f)
+            .direction(sunDirection).color({1.f,.900f,.774f}).intensity(98000.f)
             .castShadows(true).shadowOptions(shadows).build(*engine, sun);
         world->addEntity(sun);
     }
@@ -240,7 +245,7 @@ struct Yard::Scene {
         engine->destroy(view);
         engine->destroy(cabinGrade);
         engine->destroy(exteriorGrade);
-        mirror.reset();
+        mirrors.reset();
         lights.reset();
         engine->destroy(world);
         if (loader) {
@@ -281,13 +286,17 @@ Yard::Yard(void* nativeWindow, const char* assetDirectory) {
 
 Yard::~Yard() { delete scene_; }
 
+void Yard::setHeadlights(bool enabled) {
+    scene_->lights->setHeadlights(enabled);
+}
+
 void Yard::setHighQuality(bool enabled) {
     scene_->highQualityRequested = enabled;
     scene_->configureSampling();
 }
 
 bool Yard::highQuality() const {
-    return scene_->highQualityRequested && scene_->view->getDynamicResolutionOptions().enabled;
+    return scene_->highQualityRequested;
 }
 
 void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraView& camera) {
@@ -342,19 +351,19 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
     const float zoom = std::clamp(camera.zoom, .72f, 1.8f);
     // The driver's eye adapts to the darker cabin. Keep both views metered to
     // daylight so the road remains readable through the windshield.
-    s.camera->setExposure(camera.cockpit ? 8.5f : 12.f, 1.f / 125.f, 100.f);
+    s.camera->setExposure(camera.cockpit ? 8.26f : 11.25f, 1.f / 125.f, 100.f);
     if (camera.cockpit) {
         // A shoulder check moves the eye towards the aisle to clear the headrest.
         const float shoulder = std::clamp((std::abs(camera.yaw) - 1.35f) / 1.2f, 0.f, 1.f);
         const auto& eyeFrame = transforms.getWorldTransform(s.driverEye);
-        const auto eyeOffset = mix(math::float3{.045f, -.012f, -.03f},
+        const auto eyeOffset = mix(math::float3{.052f, -.012f, -.041f},
                                    math::float3{.21f, 0, 0}, shoulder);
         const math::float3 eye = (eyeFrame * math::float4{eyeOffset, 1.f}).xyz;
         const auto yaw = math::quatf::fromAxisAngle(math::float3{0,1,0},
             std::clamp(camera.yaw, -2.83f, 2.83f));
         // The neutral sightline includes the instruments. Manual look still reaches
         // both original pitch limits, and returns to level for a shoulder check.
-        const float restPitch = -.18f * (1.f - shoulder);
+        const float restPitch = -.224f * (1.f - shoulder);
         const float glance = std::clamp(camera.pitch, -1.13f, .87f);
         const float tilt = glance < 0.f ? std::lerp(restPitch, -1.13f, -glance / 1.13f)
                                         : std::lerp(restPitch, .87f, glance / .87f);
@@ -371,6 +380,11 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
                          {chase.target.x, chase.target.y, chase.target.z});
         s.camera->setProjection(chase.fov, aspect, .09, 330.);
     }
+    // Fade the halogen halo out towards the side of the car. Skip the
+    // full-screen bloom pass in chase and cockpit, where the lamps are hidden.
+    const float facing = !camera.cockpit && s.lights->headlightsOn()
+        ? std::clamp(-2.f * std::cos(camera.yaw + camera.chaseLag), 0.f, 1.f) : 0.f;
+    s.view->setBloomOptions({.strength = .20f * facing, .levels = 5, .enabled = facing > 0.f});
     s.view->setAmbientOcclusionOptions(camera.cockpit ? cabinOcclusion : exteriorOcclusion);
     s.view->setColorGrading(camera.cockpit ? s.cabinGrade : s.exteriorGrade);
     s.view->setVisibleLayers(0x06, camera.cockpit ? 0x02 : 0x04);
@@ -380,7 +394,7 @@ void Yard::draw(const Pose& pose, int pixelWidth, int pixelHeight, const CameraV
         s.configureSampling();
     }
     if (s.renderer->beginFrame(s.surface)) {
-        if (camera.cockpit) s.mirror->update(*s.camera, *s.renderer);
+        if (camera.cockpit) s.mirrors->update(*s.camera, *s.renderer);
         s.renderer->render(s.view);
         s.renderer->endFrame();
     }
