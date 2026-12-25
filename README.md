@@ -8,7 +8,7 @@ O Wave Native será a nova implementação do Wave, independente de uma engine d
 
 A sessão jogável contém o **Gol 1000 do Wave** e um pátio de manobras de 44 × 72 m. A sessão começa atrás do Gol. A câmera acompanha o rumo do carro e conserva a pista à vista durante a curva. C leva ao banco do motorista, com volante, velocímetro e três retrovisores funcionais. [Compare a silhueta do Gol e a perspectiva da câmera antes e depois.](docs/planning/GOL_FORMA.md) [Veja a revisão da cabine e dos faróis em 1080p.](docs/planning/GOL_LUZES.md) A apresentação usa Filament e SDL3, e a física de tração dianteira, suspensão e colisão usa Jolt. [Compare o Gol com as referências e veja a saída da baia em Full HD.](docs/planning/GOL_BAIA.md)
 
-[Compare o Gol antes e depois da revisão de 13/12, por fora e no banco do motorista.](docs/planning/GOL_SERIE.md)
+[Compare o perfil corrigido do Gol 1000 com a versão anterior e confira as medidas do manual.](docs/planning/GOL_PERFIL.md) [Veja a revisão da iluminação âmbar e da cabine.](docs/planning/GOL_REFERENCIA.md) [Compare a primeira remodelagem de 25/12 com o Gol de 13/12, por fora e no banco do motorista.](docs/planning/GOL_25.md)
 
 ## Dirigir no Linux
 

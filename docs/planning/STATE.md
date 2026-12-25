@@ -1,6 +1,6 @@
 # Estado atual e continuidade
 
-**Atualização de 13/12/2026.** M0 está em andamento. A primeira fatia jogável já permite dirigir o Gol 1000 no Linux e exercita parte de M1.
+**Atualização de 25/12/2026.** M0 está em andamento. A primeira fatia jogável já permite dirigir o Gol 1000 no Linux e exercita parte de M1.
 
 ## O que está disponível
 
@@ -12,6 +12,12 @@
 - Presets CMake Linux, wrapper Python e cenários JSON de entrada por tick. [Registro de comandos](../commands.json)
 
 ## Verificação e limites
+
+A [correção do perfil de 25/12](GOL_PERFIL.md) ajustou o Gol às medidas externas do manual. A chapa tem 1,601 m de largura e o modelo mede 3,810 m de comprimento e 1,343 m de altura. As capturas comparam os mesmos ângulos antes e depois. O build Linux passou nos cinco testes. A colisão e as alturas de suspensão continuam com a configuração anterior.
+
+A [segunda revisão de 25/12](GOL_REFERENCIA.md) muda a posição das colunas, os para-lamas, as rodas, os instrumentos, o volante e os bancos. A tecla L acende também as luzes de posição dianteiras âmbar. As verificações no Linux incluem as vistas do jogo e a folga entre painel e portas. A física foi preservada.
+
+A [primeira remodelagem de 25/12](GOL_25.md) traz comparações da carroceria e da cabine com a versão de 13/12. O build gráfico do Linux passou nos cinco testes. As capturas mostram poses estáticas, inclusive com esterço e velocidade indicada de 68,4 km/h. A avaliação visual em movimento ainda está pendente.
 
 Após a correção da lentidão, o modo padrão ajusta a resolução interna conforme a carga da GPU. No teste em 1080p com a Radeon R7 M260, o tempo mediano de GPU na posição inicial caiu de 56,6 para 19,1 ms. A Intel HD 4400 ainda apresenta picos. [Medição da correção](GOL_1080P.md#correção-da-lentidão-de-12122026)
 
