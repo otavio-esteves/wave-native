@@ -20,6 +20,7 @@ private:
     filament::MaterialInstance* brake_;
     filament::MaterialInstance* reverse_;
     filament::MaterialInstance* headlamps_;
+    filament::MaterialInstance* frontPosition_;
     filament::MaterialInstance* dials_;
     void updateTailLights();
     bool headlights_{}, braking_{}, reversing_{};

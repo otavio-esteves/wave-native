@@ -119,6 +119,18 @@ def draw_lens(source, output_dir):
     save_rgb(output_dir / "turn_lamp_front_albedo.png", metal)
     save_rgb(output_dir / "turn_lamp_normal.png", (normal + 1) * 0.5)
     save_rgb(output_dir / "turn_lamp_cover.png", tint)
+    # The small position lamp lights the silver cup. Less light reaches
+    # the wraparound reflector, with a glint on each moulded prism.
+    diffuse = np.exp(-((u - 0.24) / 0.33) ** 2 - ((v - 0.51) / 0.35) ** 2)
+    filament = np.exp(-((u - 0.21) / 0.104) ** 2 - ((v - 0.53) / 0.148) ** 2)
+    scatter = (0.13 + 0.47 * diffuse + 0.16 * glint) * face
+    scatter *= (1 - amber) * (1 + 0.17 * tooling) + amber * cell
+    scatter *= 1 - 0.35 * shelf - 0.19 * bead + 0.14 * lip
+    save_rgb(
+        output_dir / "position_lamp_emission.png",
+        scatter[..., None] * np.array([1.0, 0.466, 0.085])
+        + filament[..., None] * np.array([0.59, 0.36, 0.13]),
+    )
 
 
 def draw_headlamp(tex):
@@ -275,8 +287,8 @@ def draw_headlamp(tex):
     beam = np.exp(-1.9 * x * x - 2.5 * (y + 0.03) ** 2)
     bounce = np.exp(-1.4 * x * x - 32 * (y + 0.45 - 0.40 * x * x) ** 2)
     arc = np.exp(-(((np.hypot(x * 0.80, y) - 0.73) / 0.12) ** 2))
-    light = (0.043 + 0.272 * beam + 0.16 * bounce) * (0.92 + 0.23 * ridges)
-    light += 0.173 * fan * (1 + 0.52 * flute)
+    light = (0.026 + 0.228 * beam + 0.18 * bounce) * (0.92 + 0.32 * ridges)
+    light += 0.201 * fan * (1 + 0.64 * flute)
     light += 0.084 * arc * (0.8 + 0.28 * low)
     light += 0.062 * roll + 0.059 * top * (0.83 + 0.39 * high)
     light *= 1 + 0.027 * tool + 0.145 * np.cos(11 * phi) * draw
@@ -286,7 +298,7 @@ def draw_headlamp(tex):
     core = np.exp(-12 * (x - 0.064) ** 2 - 20 * (y + 0.038) ** 2)
     save_rgb(
         tex / "headlamp_emission.png",
-        light[..., None] * np.array([1.0, 0.786, 0.547])
+        light[..., None] * np.array([1.0, 0.735, 0.453])
         + core[..., None] * np.array([0.83, 0.79, 0.68]),
     )
 

@@ -6,7 +6,7 @@
   "generator": {
     "name": "Wave Native glTF packer",
     "version": "1.0",
-    "recipe_sha256": "4756f23382e83121a26c4df08eb932e9cebd678dcd1f3d59746a01a9915ea9d7"
+    "recipe_sha256": "d7f4625017e3c8301c76873036591846d6ad221cda1bff0e93612b025cf2e007"
   },
   "assets": [
     {
@@ -14,8 +14,8 @@
       "kind": "model",
       "source_uri": "source/gol.gltf",
       "cooked_path": "gol.glb",
-      "sha256": "1c35634b134dda940bc5c07bc42e2236c079c660778273f7ed9f3a5acf4c390c",
-      "size_bytes": 47684896,
+      "sha256": "a022a2421e456d697ff774c8acf4159c374d0ae2038f90b867b68726eaa720d9",
+      "size_bytes": 51378452,
       "dependency_ids": [],
       "license_expression": "NOASSERTION",
       "provenance_note": "Fonte glTF do Wave Native, a partir do Gol 1000 de otavio-esteves/Wave no commit d8374de68c2f42a1da254d03858b81a301c85aa9. Revisões locais da carroceria, cabine, vidros, rodas e ópticas documentadas no README.md. Licença de distribuição pendente no projeto de origem."

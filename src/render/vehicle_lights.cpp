@@ -41,6 +41,7 @@ VehicleLights::VehicleLights(filament::Engine& engine, filament::gltfio::Filamen
     brake_ = bulb("BrakeLamps", "BrakeLamps reflector");
     reverse_ = bulb("ReverseLamps", "ReverseLamps reflector");
     headlamps_ = bulb("HeadlampLensCovers", "Hatch1000_optic_cover");
+    frontPosition_ = bulb("HeadlampLensCovers", "Front indicator amber lens");
     dials_ = bulb("DialFace", "InstrumentSilkScreen");
     dials_->setParameter("emissiveFactor", filament::math::float3{1.f, .57f, .24f});
     // The transparent covers admit daylight to the recessed reflectors.
@@ -52,6 +53,7 @@ void VehicleLights::setHeadlights(bool enabled) {
     if (enabled == headlights_) return;
     headlights_ = enabled;
     headlamps_->setParameter("emissiveStrength", enabled ? 18.f : 0.f);
+    frontPosition_->setParameter("emissiveStrength", enabled ? 6.f : 0.f);
     dials_->setParameter("emissiveStrength", enabled ? .48f : 0.f);
     updateTailLights();
 }
